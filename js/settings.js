@@ -12,6 +12,78 @@ function createIslandStages(tier){
     return stages
 }
 
+// 依地形配置牆形，沿用既有迷宮連通性檢查。
+const islandTerrain = {
+    grove:['short','fork','corner','short'],
+    lanes:['line','short','line','corner'],
+    blocks:['square','corner','square','short'],
+    bends:['zigzag','corner','line','zigzag'],
+    ruins:['fork','square','line','corner','zigzag']
+}
+
+// 依序設定圖集名稱、兩種底色、漸層色及牆形。只在末尾追加，保留舊關卡編號。
+const islandThemes = [
+    ['magicforest','#b7e9bd','#a2dbac','#dfbaff','grove'],
+    ['pirate','#f6dfaa','#eed199','#65ddeb','lanes'],
+    ['toy','#ffdfaa','#ffd197','#95cffa','blocks'],
+    ['circus','#ffd4dd','#ffc5ce','#fff19a','bends'],
+    ['goldtemple','#ffe9ac','#f9db92','#ffb760','ruins'],
+    ['sakura','#ffe0ea','#ffcddd','#d8baff','grove'],
+    ['sushi','#fce4bf','#f5d4a8','#fd9285','lanes'],
+    ['ninja','#b1c5d8','#a0b5cd','#bba4f4','bends'],
+    ['panda','#cdeba3','#bbde91','#83dcc1','grove'],
+    ['eastdragon','#a6e5e7','#93d5e2','#ffde85','ruins'],
+    ['halloween','#d6b7ed','#c7a4df','#ffad65','blocks'],
+    ['ghost','#b4cecf','#a2bfc5','#b4ffed','grove'],
+    ['vampire','#e6b5ca','#d5a5be','#b9a2f4','lanes'],
+    ['witch','#cab9f5','#b8a7e6','#86ecc7','bends'],
+    ['demon','#e9a397','#db918d','#a477ce','ruins'],
+    ['christmas','#ccebdc','#b6dfd3','#ffaaaa','blocks'],
+    ['aurora','#b2e4fa','#a0d5f5','#87ffcf','bends'],
+    ['penguin','#cdecff','#b8dffd','#a1beff','lanes'],
+    ['crystal','#c9cafa','#b6bbec','#7bf5ef','grove'],
+    ['icepalace','#e3f5ff','#cceafe','#cfa6fa','ruins'],
+    ['burger','#f8d59e','#f1c488','#bde78c','blocks'],
+    ['pizza','#ffe4a2','#ffd38f','#ff946f','bends'],
+    ['fruitfarm','#d6efad','#c4e89b','#ffb790','grove'],
+    ['bubbletea','#f4d9c2','#eac7af','#e6acdf','lanes'],
+    ['icecream','#ffddeb','#fbcce5','#99f7df','ruins'],
+    ['western','#eac195','#dfaf82','#ffdd85','lanes'],
+    ['steam','#d2c7b8','#c2b7ab','#e5a368','blocks'],
+    ['music','#cfbef9','#bfaeee','#ff98cc','bends'],
+    ['rainbow','#b2e5ff','#a7d9f5','#ffa5dd','grove'],
+    ['academy','#d7c5ed','#c5b4e2','#ffe689','ruins'],
+    ['egypt','#f5dd9b','#ebcb85','#72dcd6','blocks'],
+    ['greek','#dce9f6','#cadcf1','#75baff','lanes'],
+    ['heaven','#dbeefe','#c8e4ff','#ffe3a0','grove'],
+    ['portal','#b0b4ee','#a0a2dd','#93f4ed','bends'],
+    ['eternity','#d5c8fd','#c3b5eb','#ffdf80','ruins']
+]
+
+// 每七個世界提升一階，最高八階，避免牆數和追擊率無限制增加。
+function createIslandWorld(theme,index){
+    const [id,light,dark,accent,terrain]=theme
+    const tier=Math.min(8,4+Math.floor(index/7))
+    const stages=createIslandStages(tier)
+    return {
+        name:'world_'+id,
+        count:stages.length,
+        image:'images/'+id+'.png',
+        grass:[light,dark],
+        tint:accent+'91',
+        shadow:'#49386144',
+        density:0.25,
+        enemies:[6,7,8],
+        shapes:islandTerrain[terrain],
+        palettes:[
+            {walls:[0,0,1,2,3],ground:[4,5]},
+            {walls:[0,1,1,2,3],ground:[4,4,5]},
+            {walls:[0,1,2,2,3,3],ground:[4,5,5]}
+        ],
+        stages
+    }
+}
+
 const settings = {
     width: 17, height: 13, reward: 10, lossReward: 2, cost: 30, growth: 7,
     // 蛇頭圖框及蛇身直徑以畫布像素為單位，每格 68 像素。
@@ -230,7 +302,8 @@ const settings = {
                 {walls:[0,1,2,2,3,3],ground:[4,5,5]}
             ],
             stages:createIslandStages(4)
-        }
+        },
+        ...islandThemes.map(createIslandWorld)
     ],
     garden: {
         image:'images/garden.png',
