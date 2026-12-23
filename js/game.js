@@ -45,20 +45,37 @@ function connected(){
     return seen.size + g.walls.size === cells.length
 }
 
-// 生成短牆並保留中央安全區。
+// 依世界抽選牆形，以格子座標旋轉，避免跨列。
+const patterns = {
+    short:[[0,0],[1,0],[2,0]],
+    line:[[0,0],[1,0],[2,0],[3,0]],
+    corner:[[0,0],[1,0],[1,1]],
+    square:[[0,0],[1,0],[1,1],[0,1]],
+    fork:[[0,0],[1,0],[2,0],[1,1]],
+    zigzag:[[0,0],[1,0],[1,1],[2,1]]
+}
+
+// 旋轉或鏡射一組障礙，保留起點及所有格子的通路。
+function placePattern(origin,shape){
+    const swap=Math.random()<0.5
+    const dx=shape==='short'?1:pick([-1,1])
+    const dy=shape==='short'?1:pick([-1,1])
+    for(const [a,b] of patterns[shape]){
+        const x=origin%W+dx*(swap?b:a)
+        const y=Math.floor(origin/W)+dy*(swap?a:b)
+        if(x<0 || x>=W || y<0 || y>=H || g.walls.size>=g.wallCount) break
+        const p=y*W+x
+        if(g.trail.includes(p) || g.walls.has(p)) break
+        if(Math.abs(x-g.head%W)<=3 && Math.abs(y-Math.floor(H/2))<=1) break
+        g.walls.add(p)
+        if(!connected()) g.walls.delete(p)
+    }
+}
+
+// 前五個世界保留短牆，新世界混合各自的牆形。
 function maze(){
-    const target = g.wallCount
-    for(let attempt=0;attempt<300 && g.walls.size<target;attempt++){
-        let p = pick(cells)
-        const d = pick([1,W])
-        for(let i=0;i<3 && g.walls.size<target && p<cells.length;i++,p+=d){
-            if(g.trail.includes(p)) break
-            if(Math.abs(p%W-g.head%W)<=3 && Math.abs(Math.floor(p/W)-Math.floor(H/2))<=1) break
-            if(g.walls.has(p)) break
-            g.walls.add(p)
-            if(!connected()) g.walls.delete(p)
-            if(d===1 && p%W===W-1) break
-        }
+    for(let attempt=0;attempt<300 && g.walls.size<g.wallCount;attempt++){
+        placePattern(pick(cells),g.world.shapes?pick(g.world.shapes):'short')
     }
 }
 

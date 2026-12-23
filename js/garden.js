@@ -7,11 +7,14 @@ function gardenReady(){
     cachedMaze = null
     if(g) render()
 }
-for(const world of S.worlds){
+// 進入關卡或預覽世界時才下載該張圖集，避免一次下載所有地圖。
+function worldSheet(world){
+    if(worldSheets.has(world)) return worldSheets.get(world)
     const sheet=new Image()
     worldSheets.set(world,sheet)
     sheet.onload=gardenReady
     sheet.src=world.image ?? S.garden.image
+    return sheet
 }
 
 // 依關卡的配色挑選地景，讓相鄰樹木或石塊偶爾聚成小群。
@@ -41,7 +44,7 @@ function paintTile(c,index,x,y,blocked,actorSize=0){
         c.ellipse(x,y+19,29,11,0,0,Math.PI*2)
         c.fill()
     }
-    const gardenSheet=worldSheets.get(g.world)
+    const gardenSheet=worldSheet(g.world)
     if(!gardenSheet.naturalWidth){
         if(blocked){
             c.fillStyle='#57986b'
@@ -51,7 +54,8 @@ function paintTile(c,index,x,y,blocked,actorSize=0){
     }
     const {columns,rows}=g.world.image ? g.world : S.garden
     const xs=columns ?? [0,1,2,3].map(i=>i*gardenSheet.width/3)
-    const ys=rows ?? [0,1,2,3].map(i=>i*gardenSheet.height/3)
+    // 糖果屋比同排糖果高，依圖集各欄的實際邊界裁切。
+    const ys=g.world.rowsByColumn?.[index%3] ?? rows ?? [0,1,2,3].map(i=>i*gardenSheet.height/3)
     const col=index%3, row=Math.floor(index/3)
     const sx=xs[col], sy=ys[row]
     const sw=xs[col+1]-sx, sh=ys[row+1]-sy
@@ -116,6 +120,13 @@ function drawGarden(){
             const x=X(p), y=Y(p)
             c.fillStyle=world.grass[(p%W+Math.floor(p/W))%2]
             c.fillRect(x-size/2,y-size/2,size,size)
+        }
+        if(world.tint){
+            const gradient=c.createLinearGradient(0,0,0,canvas.height)
+            gradient.addColorStop(0,'transparent')
+            gradient.addColorStop(1,world.tint)
+            c.fillStyle=gradient
+            c.fillRect(0,0,canvas.width,canvas.height)
         }
         if(world.name==='ocean') oceanLight(c)
         if(world.name==='space') starField(c)

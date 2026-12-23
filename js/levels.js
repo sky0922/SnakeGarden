@@ -17,7 +17,7 @@ function showWorld(index){
     const first=worlds.indexOf(world)+1
     const grid=el('stageGrid')
     modal.style.setProperty('--land',world.banner ?? world.grass[0])
-    modal.style.setProperty('--art','url("'+worldSheets.get(world).src+'")')
+    modal.style.setProperty('--art','url("'+worldSheet(world).src+'")')
     el('worldName').textContent=t(world.name)
     el('worldCount').textContent=(index+1)+' / '+S.worlds.length
     el('prevWorld').disabled=index===0
