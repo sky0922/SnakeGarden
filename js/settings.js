@@ -1,3 +1,17 @@
+// 每個世界以十關為一輪，第四、六關降低牆數，讓玩家適應新增的敵人。
+// 每筆依序為牆格數、敵人數、每格毫秒、追擊機率。速度下限沿用 minMs。
+function createIslandStages(tier){
+    const stages=[]
+    const walls=[56,60,63,58,65,59,62,66,64,69]
+    const interval=[170,168,166,168,165,168,166,165,165,165]
+    for(let i=0;i<walls.length;i++){
+        const enemies=19+Math.floor(i/3)+Math.floor(tier/2)
+        const chase=(30+tier*2+i)/100
+        stages.push([walls[i]+tier,enemies,interval[i],chase])
+    }
+    return stages
+}
+
 const settings = {
     width: 17, height: 13, reward: 10, lossReward: 2, cost: 30, growth: 7,
     // 蛇頭圖框及蛇身直徑以畫布像素為單位，每格 68 像素。
@@ -151,6 +165,71 @@ const settings = {
                 [59,20,166,0.32],[65,20,165,0.33],[58,21,168,0.32],
                 [62,21,166,0.34],[65,21,165,0.35],[63,22,165,0.36],[69,22,165,0.38]
             ]
+        },
+        {
+            name:'cake', count:10, grass:['#ffe5cb','#ffd3c0'], tint:'#fff5bf99',
+            image:'images/cake.png', columns:[0,412,836,1254], rows:[0,424,818,1254],
+            density:0.26, shadow:'#49386144', enemies:[6,7,8],
+            shapes:['square','corner','short','square'],
+            palettes:[
+                {walls:[0,0,1,2,3],ground:[4,5]},
+                {walls:[0,1,1,2,3],ground:[4,4,5]},
+                {walls:[0,1,2,2,3,3],ground:[4,5,5]}
+            ],
+            stages:createIslandStages(0)
+        },
+        {
+            name:'racing', count:10, grass:['#c9d5df','#b9cad6'], tint:'#fff49a99',
+            image:'images/racing.png', columns:[0,405,805,1254], rows:[0,440,864,1254],
+            enemyColumns:[0,405,821,1254],
+            density:0.26, shadow:'#49386144', enemies:[6,7,8],
+            shapes:['line','short','line','corner'],
+            palettes:[
+                {walls:[0,0,1,2,3],ground:[4,5]},
+                {walls:[0,1,1,2,3],ground:[4,4,5]},
+                {walls:[0,1,2,2,3,3],ground:[4,5,5]}
+            ],
+            stages:createIslandStages(1)
+        },
+        {
+            name:'machines', count:10, grass:['#b3eaf4','#a0dce9'], tint:'#89fff599',
+            image:'images/machines.png', columns:[0,430,818,1254], rows:[0,422,800,1254],
+            enemyColumns:[0,396,835,1254],
+            density:0.26, shadow:'#49386144', enemies:[6,7,8],
+            shapes:['fork','square','zigzag','line'],
+            palettes:[
+                {walls:[0,0,1,2,3],ground:[4,5]},
+                {walls:[0,1,1,2,3],ground:[4,4,5]},
+                {walls:[0,1,2,2,3,3],ground:[4,5,5]}
+            ],
+            stages:createIslandStages(2)
+        },
+        {
+            name:'dino', count:10, grass:['#cae99c','#b9dd87'], tint:'#ffdd9299',
+            image:'images/dino.png', columns:[0,423,825,1254], rows:[0,404,795,1254],
+            enemyColumns:[0,398,804,1254],
+            // 暴龍鼻尖與三角龍尾巴在不同高度伸過格線。
+            enemySplit:{y:990, lowerEdge:380},
+            density:0.26, shadow:'#49386144', enemies:[6,7,8],
+            shapes:['corner','fork','short','zigzag'],
+            palettes:[
+                {walls:[0,0,1,2,3],ground:[4,5]},
+                {walls:[0,1,1,2,3],ground:[4,4,5]},
+                {walls:[0,1,2,2,3,3],ground:[4,5,5]}
+            ],
+            stages:createIslandStages(3)
+        },
+        {
+            name:'eternal', count:10, grass:['#b6b8ed','#a2a7de'], tint:'#de9cff99',
+            image:'images/eternal.png', columns:[0,412,811,1254], rows:[0,418,824,1254],
+            density:0.26, shadow:'#49386144', enemies:[6,7,8],
+            shapes:['zigzag','fork','square','corner','line'],
+            palettes:[
+                {walls:[0,0,1,2,3],ground:[4,5]},
+                {walls:[0,1,1,2,3],ground:[4,4,5]},
+                {walls:[0,1,2,2,3,3],ground:[4,5,5]}
+            ],
+            stages:createIslandStages(4)
         }
     ],
     garden: {

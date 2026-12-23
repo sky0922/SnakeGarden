@@ -53,7 +53,9 @@ function paintTile(c,index,x,y,blocked,actorSize=0){
         return
     }
     const {columns,rows}=g.world.image ? g.world : S.garden
-    const xs=columns ?? [0,1,2,3].map(i=>i*gardenSheet.width/3)
+    // 部分圖集的底排角色和上方地景未對齊。
+    const enemyColumns=index>=6 ? g.world.enemyColumns : undefined
+    const xs=enemyColumns ?? columns ?? [0,1,2,3].map(i=>i*gardenSheet.width/3)
     // 糖果屋比同排糖果高，依圖集各欄的實際邊界裁切。
     const ys=g.world.rowsByColumn?.[index%3] ?? rows ?? [0,1,2,3].map(i=>i*gardenSheet.height/3)
     const col=index%3, row=Math.floor(index/3)
@@ -66,8 +68,20 @@ function paintTile(c,index,x,y,blocked,actorSize=0){
         c.globalAlpha=0.66
     }
     const scale=width/Math.max(sw,sh)
-    c.drawImage(gardenSheet,sx,sy,sw,sh,
-        x-sw*scale/2,y-sh*scale/2,sw*scale,sh*scale)
+    const left=x-sw*scale/2
+    const top=y-sh*scale/2
+    const split=g.world.enemySplit
+    if(split && (index===6 || index===7)){
+        // 上下兩段共用縮放比例與原點，避免把相鄰角色的邊緣畫進來。
+        const upper=split.y-sy
+        const offset=index===6 ? 0 : split.lowerEdge-sx
+        const lowerWidth=index===6 ? split.lowerEdge-sx : sw-offset
+        c.drawImage(gardenSheet,sx,sy,sw,upper,left,top,sw*scale,upper*scale)
+        c.drawImage(gardenSheet,sx+offset,split.y,lowerWidth,sh-upper,
+            left+offset*scale,top+upper*scale,lowerWidth*scale,(sh-upper)*scale)
+    }else{
+        c.drawImage(gardenSheet,sx,sy,sw,sh,left,top,sw*scale,sh*scale)
+    }
     c.globalAlpha=1
 }
 
