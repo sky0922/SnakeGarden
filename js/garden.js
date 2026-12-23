@@ -1,0 +1,129 @@
+const worldSheets = new Map()
+const groundLayer = document.createElement('canvas')
+let cachedMaze = null
+
+// 圖集載入後更新靜止中的起始畫面。
+function gardenReady(){
+    cachedMaze = null
+    if(g) render()
+}
+for(const world of S.worlds){
+    const sheet=new Image()
+    worldSheets.set(world,sheet)
+    sheet.onload=gardenReady
+    sheet.src=world.image ?? S.garden.image
+}
+
+// 依關卡的配色挑選地景，讓相鄰樹木或石塊偶爾聚成小群。
+function chooseGardenTiles(){
+    const palettes = g.world.palettes ?? S.garden.palettes
+    const palette = palettes[g.local%palettes.length]
+    const tiles = new Map()
+    for(const p of cells){
+        if(g.walls.has(p)){
+            const adjacent = [p-W]
+            if(p%W) adjacent.push(p-1)
+            const near = adjacent.find(q=>g.walls.has(q))
+            const repeat = near!==undefined && Math.random()<0.32
+            tiles.set(p,repeat?tiles.get(near):pick(palette.walls))
+        }else if(Math.random()<(g.world.density ?? S.garden.density)){
+            tiles.set(p,pick(palette.ground))
+        }
+    }
+    return tiles
+}
+
+// 大圖代表阻擋，小花草偏離格心，避免與可吃的物件混淆。
+function paintTile(c,index,x,y,blocked,actorSize=0){
+    if(blocked){
+        c.fillStyle=g.world.shadow ?? '#40865842'
+        c.beginPath()
+        c.ellipse(x,y+19,29,11,0,0,Math.PI*2)
+        c.fill()
+    }
+    const gardenSheet=worldSheets.get(g.world)
+    if(!gardenSheet.naturalWidth){
+        if(blocked){
+            c.fillStyle='#57986b'
+            c.fillRect(x-25,y-25,50,50)
+        }
+        return
+    }
+    const {columns,rows}=g.world.image ? g.world : S.garden
+    const xs=columns ?? [0,1,2,3].map(i=>i*gardenSheet.width/3)
+    const ys=rows ?? [0,1,2,3].map(i=>i*gardenSheet.height/3)
+    const col=index%3, row=Math.floor(index/3)
+    const sx=xs[col], sy=ys[row]
+    const sw=xs[col+1]-sx, sh=ys[row+1]-sy
+    const width = actorSize || (blocked?68:pick([24,28,32]))
+    if(!blocked && !actorSize){
+        x+=pick([-14,14])
+        y+=pick([-12,12])
+        c.globalAlpha=0.66
+    }
+    const scale=width/Math.max(sw,sh)
+    c.drawImage(gardenSheet,sx,sy,sw,sh,
+        x-sw*scale/2,y-sh*scale/2,sw*scale,sh*scale)
+    c.globalAlpha=1
+}
+
+// 用向下漸深的水色與斜射光束做出海面下的光線。
+function oceanLight(c){
+    const light=c.createLinearGradient(0,0,0,canvas.height)
+    light.addColorStop(0,'#96ffeb80')
+    light.addColorStop(1,'#1757bd85')
+    c.fillStyle=light
+    c.fillRect(0,0,canvas.width,canvas.height)
+    c.fillStyle='#faffff16'
+    for(let x=100;x<canvas.width+400;x+=330){
+        c.beginPath()
+        c.moveTo(x,0)
+        c.lineTo(x+85,0)
+        c.lineTo(x-210,canvas.height)
+        c.lineTo(x-390,canvas.height)
+        c.fill()
+    }
+}
+
+// 疊上遠方星雲與細小星點，保持前景道具清晰。
+function starField(c){
+    for(const [x,y,color] of [[0.21,0.28,'#9752ee65'],[0.77,0.76,'#158ac06b']]){
+        const haze=c.createRadialGradient(x*canvas.width,y*canvas.height,0,
+            x*canvas.width,y*canvas.height,canvas.width*0.49)
+        haze.addColorStop(0,color)
+        haze.addColorStop(1,'#23245500')
+        c.fillStyle=haze
+        c.fillRect(0,0,canvas.width,canvas.height)
+    }
+    c.fillStyle='#eefaffab'
+    for(let i=0;i<cells.length;i++){
+        c.beginPath()
+        c.arc(Math.random()*canvas.width,Math.random()*canvas.height,0.6+Math.random()*1.4,0,Math.PI*2)
+        c.fill()
+    }
+}
+
+// 每局只繪製一次背景，後續畫格直接使用快取。
+function drawGarden(){
+    if(cachedMaze!==g.walls){
+        groundLayer.width=canvas.width
+        groundLayer.height=canvas.height
+        const c=groundLayer.getContext('2d')
+        c.imageSmoothingQuality='high'
+        const world=worlds[g.level-1]
+        const tiles=chooseGardenTiles()
+        for(const p of cells){
+            const x=X(p), y=Y(p)
+            c.fillStyle=world.grass[(p%W+Math.floor(p/W))%2]
+            c.fillRect(x-size/2,y-size/2,size,size)
+        }
+        if(world.name==='ocean') oceanLight(c)
+        if(world.name==='space') starField(c)
+        for(const [p,index] of tiles){
+            paintTile(c,index,X(p),Y(p),g.walls.has(p))
+        }
+        cachedMaze=g.walls
+    }
+    ctx.drawImage(groundLayer,0,0)
+}
+

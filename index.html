@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小蛇果果島</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shop.css">
+<link rel="stylesheet" href="css/levels.css">
+<template id="levelMenu">
+    <div class="worldNav">
+        <button id="prevWorld">‹</button>
+        <div><h3 id="worldName"></h3><div id="worldCount"></div></div>
+        <button id="nextWorld">›</button>
+    </div>
+    <div id="stageGrid"></div>
+    <div id="stageHint"></div>
+</template>
+<template id="workshop">
+    <div class="catalog">
+        <h3 data-text="characters"></h3>
+        <div id="characters"></div>
+        <h3 data-text="skins"></h3>
+        <div id="evolution"></div>
+        <p><span data-text="note"></span><strong data-text="effective"></strong></p>
+    </div>
+    <div class="preview">
+        <canvas id="portrait" width="320" height="320"></canvas>
+        <b id="tier"></b>
+        <h3 id="outfit"></h3>
+        <div id="abilities"></div>
+        <div id="notice" role="status"></div>
+        <div class="shopActions"><button id="purchase"></button>
+        <button id="wear"></button></div>
+    </div>
+</template>
+<header><strong data-text="title"></strong><select id="language"></select><button id="shop" data-text="shop"></button><b id="wallet"></b></header>
+<main>
+<section>
+<div class="hud"><button id="levels"></button><b id="score"></b><button id="pause"></button></div>
+<progress id="bar"></progress>
+<canvas width="1156" height="884"></canvas>
+<div id="status" aria-live="polite"></div>
+</section>
+<aside>
+<div id="guide"><h3 data-text="guide"></h3>
+<div id="foodGuide"></div><div data-text="safe"></div><div data-text="danger"></div>
+<div id="items"></div></div>
+<div id="pad"><i>▲</i><i>▶</i><i>▼</i><i>◀</i><div id="stick"></div></div>
+<small data-text="controls"></small>
+</aside>
+</main>
+<dialog><canvas id="victory" width="840" height="400" aria-hidden="true" hidden></canvas><h2></h2><div id="content"></div><button id="close" data-text="back"></button></dialog>
+<script src="js/languages.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/game.js"></script>
+<script src="js/garden.js"></script>
+<script src="js/pickups.js"></script>
+<script src="js/render.js"></script><script src="js/shop.js"></script><script src="js/levels.js"></script><script src="js/victory.js"></script><script src="js/ui.js"></script>
+</html>
+
+

@@ -1,0 +1,141 @@
+const settings = {
+    width: 17, height: 13, reward: 10, lossReward: 2, cost: 30, growth: 7,
+    // 蛇頭圖框及蛇身直徑以畫布像素為單位，每格 68 像素。
+    player: {
+        headSize:82, bodySize:44, scoreFont:25,
+        // 各外型圖案中心相對圖格中心的垂直偏移。
+        centerOffsets:[43,9,25,-5,-9,3,-13]
+    },
+    // 慶祝時間以秒計，煙火間隔以關卡數計。
+    victory:{
+        every:5, duration:3.8, pieces:76,
+        colors:['#ff638b','#ffce42','#52e5c4','#948aff','#ff923f','#66ceff']
+    },
+    initialGoal: 100, goalFactor: 2, speedMs: 245, minMs: 165,
+    foodCount: 7, foodUnits: [3, 5, 8], enemyUnits: [4, 9, 16, 26, 40],
+    damageRatio: 0.5, poisonRatio: 0.5, lengthUnit: 2,
+    // 新增場景時可更換配色與關卡數。
+    // 每關數列依序是障礙數、敵人數、移動毫秒、敵人追蹤機率。
+    worlds: [
+        {name:'orchard', count:10, grass:['#e2f4bb','#daefb1'], enemies:[7,8]},
+        {
+            name:'desert', count:10, grass:['#ffe3a3','#ffda91'], enemies:[6,7,8],
+            image:'images/desert.png', columns:[0,438,819,1254], rows:[0,421,807,1254],
+             density:0.24, shadow:'#aa5f2444',
+            palettes:[
+                {walls:[0,0,1,1,2,3],ground:[4,5]},
+                {walls:[0,1,2,2,2,3],ground:[4,5,5]},
+                {walls:[0,1,1,2,3,3],ground:[4,4,5]}
+            ],
+            stages:[
+                [47,12,172,0.02],[50,12,170,0.03],[52,12,168,0.04],
+                [48,13,168,0.05],[55,13,166,0.06],[50,14,165,0.07],
+                [56,14,165,0.08],[58,14,165,0.09],[54,15,165,0.10],[60,15,165,0.11]
+            ]
+        },
+        {
+            name:'river', count:10, grass:['#a3ece4','#91e2e4'], enemies:[6,7,8],
+            image:'images/river.png', columns:[0,414,829,1254], rows:[0,413,798,1254],
+             density:0.32, shadow:'#167e9944',
+            palettes:[
+                {walls:[0,1,1,2,3],ground:[4,4,5]},
+                {walls:[0,0,1,2,3,3],ground:[4,5,5]},
+                {walls:[0,1,2,2,3],ground:[4,5]}
+            ],
+            stages:[
+                [51,15,165,0.12],[55,15,165,0.13],[57,15,165,0.14],
+                [53,16,165,0.14],[59,16,165,0.15],[55,16,165,0.16],
+                [60,16,165,0.17],[56,17,165,0.18],[61,17,165,0.19],[63,18,165,0.20]
+            ]
+        },
+        {
+            name:'ocean', count:10, grass:['#60caed','#52bde8'], enemies:[6,7,8],
+            image:'images/ocean.png', columns:[0,418,817,1254], rows:[0,438,802,1254], density:0.27, shadow:'#154e8944',
+            palettes:[
+                {walls:[0,0,0,1,2,3],ground:[4,5,5]},
+                {walls:[0,1,1,1,2,3],ground:[4,4,5]},
+                {walls:[0,1,2,2,3,3],ground:[4,5]}
+            ],
+            stages:[
+                [50,16,173,0.18],[54,16,170,0.19],[58,16,168,0.20],
+                [52,17,170,0.21],[56,17,168,0.21],[61,17,165,0.22],
+                [55,18,168,0.23],[59,18,167,0.23],[62,18,165,0.24],[64,19,165,0.25]
+            ]
+        },
+        {
+            name:'space', count:10, grass:['#272e65','#303970'], enemies:[6,7,8],
+            image:'images/space.png', columns:[0,413,822,1254], rows:[0,419,782,1254], density:0.23, shadow:'#0b102f80', banner:'#dbd8ff',
+            palettes:[
+                {walls:[0,0,1,2,3],ground:[4,4,4,5]},
+                {walls:[0,1,1,2,2,3],ground:[4,4,5]},
+                {walls:[0,0,1,2,3,3],ground:[4,5]}
+            ],
+            stages:[
+                [52,17,172,0.22],[55,17,169,0.23],[60,17,166,0.24],
+                [54,18,168,0.25],[58,18,166,0.25],[62,18,165,0.26],
+                [55,19,168,0.27],[59,19,166,0.28],[63,19,165,0.29],[65,20,165,0.30]
+            ]
+        }
+    ],
+    garden: {
+        image:'images/garden.png',
+        density:0.29,
+        // 透明圖集各列與各欄的裁切邊界，單位為原圖像素。
+        columns:[22,433,805,1230],
+        rows:[35,455,850,1220],
+        // 關卡輪流採用果林、山丘、櫻花園，重複的編號提高出現機率。
+        palettes:[
+            {walls:[0,0,1,2,3,4,5,5], ground:[6,6,7,8]},
+            {walls:[1,1,1,3,3,4,4,5], ground:[6,6,6,7]},
+            {walls:[0,2,2,2,3,4,5], ground:[6,7,8,8]}
+        ]
+    },
+    // 每星依序為名稱、圖格、身體顏色、起始分數、效果延長秒數、專屬能力百分比。
+    skins: [
+        {name:'apple', price:0, stars:[
+            ['apple',0,'#73cd63',10,0],
+            ['sprout',1,'#51d8ad',14,0],
+            ['bloom',2,'#4cc5bc',18,1],
+            ['princess',3,'#58c3de',23,2],
+            ['crown',4,'#38bf99',30,3]
+        ]},
+        {name:'eel', price:60, stars:[
+            ['eel',5,'#61bafa',15,1,{resist:10,guard:5}],
+            ['coral',9,'#409bed',18,1,{resist:25,guard:10}],
+            ['pearl',10,'#48d6ca',22,1,{resist:40,guard:15}],
+            ['crystal',11,'#547ee0',26,1,{resist:60,guard:20}],
+            ['seaKing',12,'#6356ca',30,1,{resist:100,guard:30}]
+        ]},
+        {name:'hatchling', price:150, stars:[
+            ['hatchling',6,'#ffbc4e',20,2,{reach:5,bonus:5}],
+            ['cloud',13,'#72c8e8',23,2,{reach:10,bonus:10}],
+            ['thunder',14,'#ffcf39',26,2,{reach:15,bonus:15}],
+            ['stellar',15,'#a17bea',30,2,{reach:20,bonus:20}],
+            ['galaxy',16,'#665dd7',35,2,{reach:30,bonus:25}]
+        ]}
+    ],
+    // 所有場景共用，圖格編號由左至右、由上至下。
+    pickups: {
+        sheets:{
+            orchard:{image:'images/pickups.png', columns:4, rows:3},
+            crown:{image:'images/crown-coin.png', columns:1, rows:1}
+        },
+        fruitSize:42, itemSize:55,
+        // 每次呼吸的毫秒數、光暈半徑與強度。
+        glow:{periodMs:1900, radius:43, intensity:0.9, color:'#ffbe32'},
+        fruits:[5,6,7,8,9,10,11]
+    },
+    items: [
+        {id:'crownCoin', sheet:'crown', icon:0, level:1, action:'doubleCoins',
+            chance:0.5, once:true, glow:'#ffae00', size:67, periodMs:1650},
+        {id:'star', glow:'#ffb000', icon:0, level:1, seconds:5},
+        {id:'poison', glow:'#bc48ff', harmful:true, action:'poison', icon:1, level:2},
+        {id:'double', glow:'#00c8ec', icon:2, level:4, seconds:7},
+        {id:'ice', glow:'#519bff', icon:3, level:6, seconds:6},
+        {id:'shield', glow:'#ff679a', icon:4, level:8, seconds:10}
+    ]
+}
+
+
+
+

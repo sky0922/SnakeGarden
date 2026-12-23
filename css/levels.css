@@ -1,0 +1,72 @@
+dialog.levelPicker {
+    width: min(720px,96vw);
+    padding: clamp(10px,2vw,22px);
+    max-height: 96dvh;
+}
+.levelPicker h2 { margin: 0 0 10px; font-size: 21px }
+.worldNav {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px;
+    border-radius:20px;
+    background:var(--land);
+}
+.worldNav > div { position:relative }
+.worldNav > div::before {
+    content:"";
+    position:absolute;
+    right:100%;
+    width:50px;
+    height:50px;
+    background:var(--art) left top / 300% 300%;
+    margin-right:8px;
+}
+#worldCount,#stageHint { font-size:14px; font-weight:600 }
+#content .worldNav button { font-size:30px; padding:0; width:42px; height:42px; margin:0; background:#fffdf5 }
+#stageGrid {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:12px 8px;
+    margin:16px 0;
+}
+#content #stageGrid button {
+    margin:0;
+    padding:9px 0;
+    background:#fff;
+    border:2px solid #aed7c7;
+    box-shadow:0 3px #96c8b6;
+    display:grid;
+    gap:3px;
+}
+#stageGrid b { font-size:22px }
+#stageGrid span { font-size:14px }
+#stageGrid small { display:block; font-size:12px }
+#content #stageGrid button:disabled {
+    color:#566871;
+    background:#eef2ed;
+    border-color:#d4deda;
+    box-shadow:0 3px #cbd6d2;
+    opacity:1;
+    cursor:default;
+}
+#content #stageGrid button[aria-current] {
+    border-color:#ee8a1e;
+    background:#fff1a6;
+    box-shadow:0 3px #ee8a1e;
+}
+@media(max-width:540px){
+    #stageGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+    #content #stageGrid button { grid-template-columns:1fr 1.4fr; align-items:center; padding:5px 0; gap:0 }
+    #stageGrid b { grid-row:span 2; font-size:18px }
+    #stageGrid span { font-size:12px }
+    .worldNav > div::before { display:none }
+}
+@media(max-height:460px) {
+    .levelPicker h2 { display:none }
+    .worldNav { padding:4px }
+    #stageGrid { margin:9px 0; gap:7px }
+    #content #stageGrid button { padding:3px 0; gap:0 }
+    #stageGrid b { font-size:18px }
+    #stageHint { display:none }
+}
