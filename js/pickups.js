@@ -9,7 +9,10 @@ function loadPickupSheets(){
         pickupSheets.set(name,image)
         image.onload=()=>{
             guideVersion=''
-            if(g) refresh()
+            if(g){
+                statusVersion=''
+                refresh()
+            }
         }
         image.src=config.image
     }
@@ -110,11 +113,6 @@ function drawAura(object,x,y){
     glint(x-23,y+15,2+4*pulse,color)
     ctx.restore()
 }
-
-// 系統切換減少動態效果時立即更新靜止畫面。
-reducedMotion.addEventListener('change',()=>{
-    if(g) render()
-})
 
 // 皇冠金幣使用專屬放射光、浮動和星芒，縮減動態時保持靜止。
 function drawCrownCoin(object,x,y){

@@ -10,8 +10,8 @@ const evolutions=new Image()
 // 圖集載入完畢時補畫已開啟的工坊及當局角色。
 evolutions.onload=()=>{
     if(!g) return
-    render()
-    if(document.querySelector('#portrait')) drawShop()
+    renderIfVisible()
+    if(pageActive() && modal.open && modal.classList.contains('store')) drawShop()
 }
 evolutions.src='images/evolutions.png'
 
