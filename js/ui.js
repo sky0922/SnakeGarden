@@ -294,6 +294,14 @@ reducedMotion.addEventListener('change',()=>{
     syncAnimation()
     if(reducedMotion.matches) resumeVictory()
 })
+// 切換本頁音效，換關與重玩時保留目前選擇。
+el('soundToggle').onclick=function toggleSound(){
+    soundEnabled=!soundEnabled
+    this.textContent=soundEnabled?'🔊':'🔇'
+    this.setAttribute('aria-pressed',String(soundEnabled))
+    if(soundEnabled) enableSound()
+}
+
 initLanguages()
 launch(save.unlocked)
 

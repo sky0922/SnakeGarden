@@ -172,7 +172,14 @@ function planMove(){
     const ways=neighbors(g.head)
     if(g.turns.length) g.next=g.turns.shift()
     g.travel=ways.includes(g.head+g.next)?g.next:g.dir
-    if(!ways.includes(g.head+g.travel)) g.travel=0
+    if(!ways.includes(g.head+g.travel)){
+        g.travel=0
+        // 停在原地時每格仍會重新規劃，避免同方向連續發聲。
+        if(g.next && g.blockedDirection!==g.next) playSound('wall')
+        g.blockedDirection=g.next
+    }else{
+        g.blockedDirection=0
+    }
 }
 
 // 推進一步，撞牆停住，身體可以交疊。

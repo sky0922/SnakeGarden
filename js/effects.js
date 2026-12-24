@@ -30,6 +30,7 @@ function applyPickup(o){
     const item=S.items.find(entry=>entry.id===o.kind)
     const fx=g.effects
     const danger=item?.harmful || (o.kind==='enemy' && !canEatEnemy(o.value))
+    playSound(danger && !fx.star ? 'danger' : 'eat')
     // 完全免疫時保留護盾，無敵期間仍可吃毒藥加分。
     if(item?.action==='poison' && !fx.star && ability('resist')>=100) return
     if(danger && !fx.star && fx.shield){

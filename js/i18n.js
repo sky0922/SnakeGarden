@@ -20,6 +20,8 @@ function applyLanguage(){
     document.title = t('title')
     translate(document)
     el('language').setAttribute('aria-label',t('language'))
+    el('soundToggle').setAttribute('aria-label',t('sound'))
+    el('soundToggle').title=t('sound')
     el('pad').setAttribute('aria-label',t('controls'))
     if(g) refresh()
 }

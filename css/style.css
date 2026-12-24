@@ -1,7 +1,9 @@
 *{box-sizing:border-box}
 body{margin:auto;max-width:1150px;padding:1.6vw;color:#234957;font:bold 17px system-ui;background:radial-gradient(ellipse at top,#fffad3,transparent 63%),#bbebe2;min-height:100dvh;user-select:none}
 header,main,.hud{display:flex;align-items:center;gap:14px}
-header{margin-bottom:14px}
+header{margin-bottom:14px;flex-wrap:wrap}
+#soundToggle { padding:0; width:40px; height:40px; font-size:21px; flex:none }
+#soundToggle[aria-pressed="false"] { background:#e1ebec; box-shadow:0 4px #94acb3 }
 header strong{font-size:clamp(21px,3vw,36px);letter-spacing:2px;text-shadow:0 3px white;margin-right:auto}
 #content{font-weight:400}
 #content strong{font-weight:700}
@@ -43,7 +45,7 @@ body{padding:3px}section{width:calc((100dvh - 150px)*1.3077)}#guide{line-height:
 }
 :lang(en) #guide { max-width: 225px; line-height: 1.45 }
 @media(max-width:600px) {
-    header { flex-wrap: wrap }
+    #soundToggle { width:35px; height:35px; font-size:18px }
     header strong { font-size: 19px; letter-spacing: 0 }
     #language { padding: 5px; font-size: 14px }
     html:lang(en) header strong { width: 100% }
