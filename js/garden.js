@@ -1,19 +1,46 @@
+const WORLD_CACHE_LIMIT=3
 const worldSheets = new Map()
 const groundLayer = document.createElement('canvas')
 let cachedMaze = null
+let latestWorld = null
 
-// 圖集載入後更新靜止中的起始畫面。
-function gardenReady(){
-    cachedMaze = null
-    if(g) render()
+// 只保留目前世界及最近使用的兩張圖集，其他交還給瀏覽器回收。
+function trimWorldSheets(newest){
+    while(worldSheets.size>WORLD_CACHE_LIMIT){
+        const oldest=[...worldSheets.keys()].find(world=>world!==g?.world && world!==newest)
+        if(!oldest) break
+        const sheet=worldSheets.get(oldest)
+        worldSheets.delete(oldest)
+        sheet.onload=null
+        sheet.onerror=null
+        sheet.removeAttribute('src')
+    }
 }
-// 進入關卡或預覽世界時才下載該張圖集，避免一次下載所有地圖。
+
+// 只有目前關卡的素材完成載入才使背景快取失效。
+function gardenReady(world,sheet){
+    if(worldSheets.get(world)!==sheet || g?.world!==world) return
+    cachedMaze=null
+    renderIfVisible()
+}
+
+// 進入遊戲才載入圖集；重新使用時更新 LRU 順序。
 function worldSheet(world){
-    if(worldSheets.has(world)) return worldSheets.get(world)
+    if(worldSheets.has(world)){
+        const sheet=worldSheets.get(world)
+        if(latestWorld!==world){
+            worldSheets.delete(world)
+            worldSheets.set(world,sheet)
+            latestWorld=world
+        }
+        return sheet
+    }
     const sheet=new Image()
     worldSheets.set(world,sheet)
-    sheet.onload=gardenReady
+    latestWorld=world
+    sheet.onload=()=>gardenReady(world,sheet)
     sheet.src=world.image ?? S.garden.image
+    trimWorldSheets(world)
     return sheet
 }
 

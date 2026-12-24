@@ -1,12 +1,51 @@
 const stage=document.getElementById('victory')
 const stagePen=stage.getContext('2d')
-let victoryFrame=0
+let victoryFrame=null, victoryDraw=null
+let victoryElapsed=0, lastVictoryFrame=null
 
-// 關閉或切換視窗時清除動畫，不影響計分與下一局。
+// 失焦或隱藏頁面時保留當前賀圖，停止排入新的影格。
+function pauseVictory(){
+    if(victoryFrame!==null) cancelAnimationFrame(victoryFrame)
+    victoryFrame=null
+    lastVictoryFrame=null
+}
+
+// 關閉或切換選單時清除動畫與當局粒子的參照。
 function stopVictory(){
-    cancelAnimationFrame(victoryFrame)
+    pauseVictory()
+    victoryDraw=null
+    victoryElapsed=0
     modal.classList.remove('celebrating')
     stage.hidden=true
+}
+
+function resumeVictory(){
+    if(!victoryDraw || stage.hidden || !modal.open || !pageActive()) return
+    if(reducedMotion.matches){
+        pauseVictory()
+        victoryDraw(S.victory.duration)
+        victoryDraw=null
+        return
+    }
+    if(victoryFrame===null) victoryFrame=requestAnimationFrame(victoryTick)
+}
+
+function victoryTick(now){
+    victoryFrame=null
+    if(!victoryDraw || stage.hidden || !modal.open || !pageActive()){
+        pauseVictory()
+        return
+    }
+    if(lastVictoryFrame!==null){
+        victoryElapsed+=Math.max(0,Math.min(now-lastVictoryFrame,100))/1000
+    }
+    lastVictoryFrame=now
+    const done=reducedMotion.matches || victoryElapsed>=S.victory.duration
+    victoryDraw(done?S.victory.duration:victoryElapsed)
+    if(done){
+        victoryDraw=null
+        pauseVictory()
+    }else resumeVictory()
 }
 
 // 每片彩帶固定初速、旋轉和飄動幅度，讓不同更新率的裝置維持相同節奏。
@@ -101,19 +140,16 @@ function dance(c,outfit,time){
 
 // 每局只啟動一次。系統偏好減少動態時改為靜態賀圖。
 function celebrate(){
+    stopVictory()
     const outfit=g.outfit
     const special=g.level%S.victory.every===0
     const pieces=Array.from({length:S.victory.pieces},ribbon)
-    const startTime=performance.now()
     stage.hidden=false
     stage.classList.toggle('milestone',special)
     modal.classList.add('celebrating')
 
     // 結束時保留角色與彩帶定格，下一關按鈕從頭到尾都可操作。
-    function frame(now){
-        const elapsed=(now-startTime)/1000
-        const done=reducedMotion.matches || elapsed>=S.victory.duration
-        const time=done?S.victory.duration:elapsed
+    victoryDraw=time=>{
         stagePen.clearRect(0,0,840,400)
         if(special){
             burst(stagePen,160,135,time-0.23,'#ff84ab')
@@ -125,7 +161,7 @@ function celebrate(){
         }
         drawRibbons(stagePen,pieces,time)
         dance(stagePen,outfit,time)
-        if(!done) victoryFrame=requestAnimationFrame(frame)
     }
-    frame(startTime)
+    if(pageActive() && !reducedMotion.matches) victoryDraw(0)
+    resumeVictory()
 }

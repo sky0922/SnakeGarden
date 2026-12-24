@@ -17,7 +17,8 @@ function showWorld(index){
     const first=worlds.indexOf(world)+1
     const grid=el('stageGrid')
     modal.style.setProperty('--land',world.banner ?? world.grass[0])
-    modal.style.setProperty('--art','url("'+worldSheet(world).src+'")')
+    // 預覽由 CSS 載入，不把每個瀏覽過的世界加入遊戲圖集快取。
+    modal.style.setProperty('--art','url("'+new URL(world.image ?? S.garden.image,document.baseURI).href+'")')
     el('worldName').textContent=t(world.name)
     el('worldCount').textContent=(index+1)+' / '+S.worlds.length
     el('prevWorld').disabled=index===0
