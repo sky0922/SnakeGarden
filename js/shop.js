@@ -10,10 +10,11 @@ function shop(){
     selectSkin(save.skin)
 }
 
-// 先預覽下一星，已滿星時顯示目前的外型。
+// 先預覽下一星，滿星時顯示記住的外型。
 function selectSkin(index){
     selectedSkin = index
-    selectedTier = Math.min(save.ranks[index] || 0, S.skins[index].stars.length-1)
+    const rank = save.ranks[index] || 0
+    selectedTier = rank < S.skins[index].stars.length ? rank : wornTier(index)
     drawShop()
 }
 
@@ -48,9 +49,13 @@ function nextPrice(skin, rank){
 function drawShop(){
     const skin = S.skins[selectedSkin]
     const rank = save.ranks[selectedSkin] || 0
-    const [name, image, color, score, seconds] = skin.stars[selectedTier]
+    const [name, image] = skin.stars[selectedTier]
+    const unlocked = selectedTier < rank
+    const stats = skin.stars[unlocked ? rank-1 : selectedTier]
+    const [, , , score, seconds, skills = {}] = stats
     const price = nextPrice(skin, rank)
-    const current = selectedTier === rank-1
+    const wearTier = unlocked ? selectedTier : wornTier(selectedSkin)
+    const current = selectedSkin===save.skin && selectedTier===wornTier(selectedSkin)
     const available = selectedTier === rank
     const grid = el('characters')
     const strip = el('evolution')
@@ -64,7 +69,7 @@ function drawShop(){
         const owned = save.ranks[index] || 0
         const status = owned ? '★'.repeat(owned) : t('locked')
         const title = t(entry.name) + (index===save.skin ? ' ✓' : '')
-        addCard(grid, entry.stars[Math.max(0,owned-1)][1], title, status,
+        addCard(grid, entry.stars[wornTier(index)][1], title, status,
             index===selectedSkin, ()=>selectSkin(index))
     })
     skin.stars.forEach((star, index)=>{
@@ -75,14 +80,13 @@ function drawShop(){
     const context = hero.getContext('2d')
     context.clearRect(0,0,320,320)
     sprite(context,image,160,160,300)
-    const state = current ? t('current') : available ? (rank?t('upgradePreview'):t('unlockPreview')) : t('preview')
+    const state = current ? t('current') : unlocked ? t('owned') : available ? (rank?t('upgradePreview'):t('unlockPreview')) : t('preview')
     el('tier').textContent = state+' '+'★'.repeat(selectedTier+1)
     el('outfit').textContent = t(name)
     const previous = available && rank ? skin.stars[rank-1] : null
     const points = previous ? previous[3]+' → '+score : score
     const duration = previous && previous[4]!==seconds ? previous[4]+' → '+seconds : seconds
     el('abilities').textContent = t('base',{n:points})+'\n'+t('duration',{n:duration})
-    const skills=skin.stars[selectedTier][5] || {}
     for(const [key,value] of Object.entries(skills)){
         el('abilities').append('\n'+t(key,{n:value}))
     }
@@ -91,18 +95,19 @@ function drawShop(){
     const wear = el('wear')
     const missing = price-save.coins
     buy.hidden = !available
-    wear.hidden = !rank || selectedSkin===save.skin
-    wear.textContent = t('wear',{name:t(skin.stars[Math.max(0,rank-1)][0])})
-    wear.onclick = equipSelected
+    wear.hidden = !rank || (selectedSkin===save.skin && wearTier===wornTier(selectedSkin))
+    wear.textContent = t('wear',{name:t(skin.stars[wearTier][0])})
+    // 預覽未解鎖造型時，仍可直接穿回該角色上次的外型。
+    wear.onclick = ()=>equipSelected(wearTier)
     buy.textContent = t('coins',{n:price})+' · '+t(rank?'upgrade':'unlock')
     buy.classList.toggle('short',missing>0)
     buy.onclick = purchaseSelected
     if(available){
         notice.textContent = missing>0 ? t('missing',{n:missing}) : t('auto')
-    }else if(current){
-        notice.textContent = (rank===skin.stars.length?t('max'):t('owned'))+(save.skin===selectedSkin?' · '+t('equipped'):'')
+    }else if(unlocked){
+        notice.textContent = t('skillRank',{n:rank})+(current?' · '+t('equipped'):'')
     }else{
-        notice.textContent = selectedTier<rank ? t('evolved') : t('first',{n:rank+1})
+        notice.textContent = t('first',{n:rank+1})
     }
     if(group===grid || group===strip) group.children[position]?.focus({preventScroll:true})
 }
@@ -119,16 +124,18 @@ function purchaseSelected(){
     }
     save.coins-=price
     save.ranks[selectedSkin]=rank+1
-    equipSelected()
+    equipSelected(selectedTier)
+    selectSkin(selectedSkin)
 }
 
 // 儲存下局使用的外型，這局仍使用開局時的能力。
-function equipSelected(){
-    if(!save.ranks[selectedSkin]) return
+function equipSelected(tier){
+    if(!Number.isInteger(tier) || tier<0 || tier>=(save.ranks[selectedSkin] || 0)) return
+    save.looks[selectedSkin]=tier
     save.skin=selectedSkin
     persist()
     refresh()
-    selectSkin(selectedSkin)
+    previewTier(tier)
 }
 
 

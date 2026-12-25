@@ -121,7 +121,7 @@ const languages = {
         "shield": "抵擋一次傷害",
         "characters": "選擇角色",
         "skins": "星級外型",
-        "note": "升星可提升能力與外型，",
+        "note": "換回舊外型仍保留最高能力，",
         "effective": "下一局生效",
         "locked": "未解鎖",
         "stars": "{n} 星",
@@ -139,7 +139,7 @@ const languages = {
         "max": "已滿星",
         "owned": "已擁有",
         "equipped": "穿戴中",
-        "evolved": "已進化",
+        "skillRank": "能力 ★{n}",
         "first": "請先取得 {n} 星外型",
         "short": "金幣不足，還差 {n} 枚"
     },
@@ -264,7 +264,7 @@ const languages = {
         "shield": "Block one hit",
         "characters": "Choose a character",
         "skins": "Star upgrades",
-        "note": "Upgrade looks and abilities. ",
+        "note": "Older looks keep the best unlocked skills. ",
         "effective": "Applies next round.",
         "locked": "Locked",
         "stars": "★ {n}",
@@ -282,7 +282,7 @@ const languages = {
         "max": "Max stars",
         "owned": "Owned",
         "equipped": "Equipped",
-        "evolved": "Evolved",
+        "skillRank": "Skills ★{n}",
         "first": "Reach ★ {n} first",
         "short": "Not enough coins. Need {n} more."
     }

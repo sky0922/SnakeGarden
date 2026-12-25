@@ -2,7 +2,7 @@ const S = settings, W = S.width, H = S.height
 const cells = Array.from({length:W*H}, (_,i)=>i)
 const directions = [-W,1,W,-1]
 const worlds = S.worlds.flatMap(world=>Array(world.count).fill(world))
-let save = {coins:0, unlocked:1, skin:0, ranks:[1]}
+let save = {coins:0, unlocked:1, skin:0, ranks:[1], looks:[]}
 let warning = ''
 try {
     Object.assign(save, JSON.parse(localStorage.getItem('snake-garden-v1')))
@@ -22,9 +22,20 @@ function persist(){
     catch { warning = 'saveError' }
 }
 
-// 取得目前穿戴的星級資料。
+// 各角色分開記住外型索引，舊存檔預設使用最高已解鎖外型。
+function wornTier(index){
+    const rank=save.ranks[index] || 0
+    const tier=save.looks[index]
+    if(Number.isInteger(tier) && tier>=0 && tier<rank) return tier
+    return Math.max(0,rank-1)
+}
+
+// 名稱、圖像和身體顏色取自穿戴外型，能力沿用該角色最高已解鎖星級。
 function styleNow(){
-    return S.skins[save.skin].stars[save.ranks[save.skin]-1]
+    const stars=S.skins[save.skin].stars
+    const appearance=stars[wornTier(save.skin)]
+    const abilities=stars[save.ranks[save.skin]-1]
+    return [...appearance.slice(0,3), ...abilities.slice(3)]
 }
 
 // 隨機取一個候選值。
@@ -113,7 +124,8 @@ function start(level){
     const unit = S.goalFactor**local
     const defaults=[22+Math.min(36,level*4),2+Math.min(level,12),S.speedMs-8*(level-1),0]
     const [wallCount,enemyCount,speed,chase]=world.stages?.[local] ?? defaults
-    g = {coinMultiplier:1,earned:0,level,head,unit,world,local,wallCount,chase,outfit:styleNow(),goal:S.initialGoal*unit,score:styleNow()[3]*unit,
+    const outfit=styleNow()
+    g = {coinMultiplier:1,earned:0,level,head,unit,world,local,wallCount,chase,outfit,goal:S.initialGoal*unit,score:outfit[3]*unit,
         trail:[head,head-1,head-2,head-3,head-4],walls:new Set(),objects:[],
         phase:'ready',dir:0,next:0,turns:[],travel:0,glowTime:0,elapsed:0,tick:0,effects:{},ms:Math.max(S.minMs,speed)}
     maze()
