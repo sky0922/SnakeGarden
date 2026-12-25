@@ -60,10 +60,80 @@ const islandThemes = [
     ['eternity','#d5c8fd','#c3b5eb','#ffdf80','ruins']
 ]
 
-// 每七個世界提升一階，最高八階，避免牆數和追擊率無限制增加。
-function createIslandWorld(theme,index){
+// 挑戰世界沿用圖集，依地形調整牆數、敵人數與追擊百分點。
+const challengeIslands = [
+    ['petalMaze','sakura','#ffedcf','#ffdbbf','#e898d9','bends', 3,-2, 1],
+    ['smugglerPort','pirate','#b2ebe4','#9fdad6','#ffb465','blocks',-4, 2, 0],
+    ['gearRun','steam','#f1d5ae','#e6c293','#66cddd','lanes', 1,-1, 4],
+    ['prismGrove','crystal','#d3f7ed','#bfe6ed','#d391ff','grove', 4, 0, 2],
+    ['polarRuins','aurora','#bdd6fa','#adbef3','#64ffdc','ruins', 2, 1, 5],
+    ['moonBamboo','panda','#c5eadb','#addbcb','#aaa4ff','lanes', 2,-1, 6],
+    ['sandSpiral','egypt','#ffe7bd','#f6d5a1','#ed9178','bends', 5, 0, 3],
+    ['echoPlaza','music','#ffdef1','#f4caee','#83d6ff','blocks',-3, 3, 4],
+    ['mistKeep','vampire','#c9ccea','#b9bade','#e69acf','grove', 4, 1, 5],
+    ['dragonGate','eastdragon','#fce5ad','#f0d493','#65d4bc','ruins', 3, 2, 7],
+    ['firefly','magicforest','#c7f1cd','#ace2bf','#fbe890','bends',4,-1,5],
+    ['spores','mushroom','#c7f1cd','#ace2bf','#80eadc','lanes',-4,3,5],
+    ['bamboo','panda','#c7f1cd','#ace2bf','#ef9991','grove',1,0,8],
+    ['petals','sakura','#c7f1cd','#ace2bf','#91dbee','blocks',5,-1,5],
+    ['orchard','fruitfarm','#c7f1cd','#ace2bf','#ff9874','ruins',2,2,6],
+    ['windup','toy','#f6d4ee','#eabfe4','#80eadc','lanes',-4,3,4],
+    ['bigTop','circus','#f6d4ee','#eabfe4','#ef9991','grove',1,0,9],
+    ['parade','music','#f6d4ee','#eabfe4','#91dbee','blocks',5,-1,4],
+    ['paint','rainbow','#f6d4ee','#eabfe4','#ff9874','ruins',2,2,7],
+    ['kite','sky','#f6d4ee','#eabfe4','#90f1df','bends',4,-1,5],
+    ['bento','sushi','#ffe7bc','#f5d6ac','#ef9991','grove',1,0,9],
+    ['tapioca','bubbletea','#ffe7bc','#f5d6ac','#91dbee','blocks',5,-1,6],
+    ['grill','burger','#ffe7bc','#f5d6ac','#ff9874','ruins',2,2,7],
+    ['oven','pizza','#ffe7bc','#f5d6ac','#90f1df','bends',4,-1,7],
+    ['sundae','icecream','#ffe7bc','#f5d6ac','#d998fe','lanes',-4,3,5],
+    ['outlaw','western','#fad6ab','#eec699','#91dbee','blocks',6,-1,5],
+    ['boiler','steam','#fad6ab','#eec699','#ff9874','ruins',3,2,8],
+    ['anchor','pirate','#fad6ab','#eec699','#90f1df','bends',5,-1,6],
+    ['dunes','egypt','#fad6ab','#eec699','#d998fe','lanes',-3,3,6],
+    ['idol','goldtemple','#fad6ab','#eec699','#ffd969','grove',2,0,9],
+    ['lantern','halloween','#dbbeed','#cbade1','#ff9874','ruins',3,3,8],
+    ['phantom','ghost','#dbbeed','#cbade1','#90f1df','bends',5,0,8],
+    ['elixir','witch','#dbbeed','#cbade1','#d998fe','lanes',-3,4,6],
+    ['bat','vampire','#dbbeed','#cbade1','#ffd969','grove',2,1,11],
+    ['ember','demon','#dbbeed','#cbade1','#fbe890','blocks',6,0,6],
+    ['sleigh','christmas','#d1eafa','#bfd9f1','#90f1df','bends',5,0,7],
+    ['floe','penguin','#d1eafa','#bfd9f1','#d998fe','lanes',-3,4,7],
+    ['blizzard','snow','#d1eafa','#bfd9f1','#ffd969','grove',2,1,10],
+    ['mirror','icepalace','#d1eafa','#bfd9f1','#fbe890','blocks',6,0,7],
+    ['borealis','aurora','#d1eafa','#bfd9f1','#80eadc','ruins',3,3,8],
+    ['scroll','ninja','#c0d9e9','#abc5df','#d998fe','lanes',-2,4,7],
+    ['rune','academy','#c0d9e9','#abc5df','#ffd969','grove',3,1,12],
+    ['amethyst','crystal','#c0d9e9','#abc5df','#fbe890','blocks',7,0,7],
+    ['magma','lava','#c0d9e9','#abc5df','#80eadc','ruins',4,3,10],
+    ['scale','eastdragon','#c0d9e9','#abc5df','#ef9991','bends',6,0,8],
+    ['oracle','greek','#e1defe','#cfc9fa','#ffd969','grove',3,1,11],
+    ['cloud','heaven','#e1defe','#cfc9fa','#fbe890','blocks',7,0,8],
+    ['rift','portal','#e1defe','#cfc9fa','#80eadc','ruins',4,3,9],
+    ['loop','crystal','#e1defe','#cfc9fa','#ef9991','bends',6,0,9],
+    ['infinity','eternity','#e1defe','#cfc9fa','#91dbee','lanes',-2,4,7]
+]
+
+// 使用八階的十關節奏，保留每個世界第四、六關的緩衝。
+function createChallengeWorld([id,image,light,dark,accent,terrain,walls,enemies,chase]){
+    const world=createIslandWorld([image,light,dark,accent,terrain],8)
+    world.name='world_'+id
+    for(const stage of world.stages){
+        stage[0]+=walls
+        stage[1]+=enemies
+        stage[3]=Math.round(stage[3]*100+chase)/100
+    }
+    return world
+}
+
+// 一般世界每七個世界提升一階，最高八階。
+function createRegularWorld(theme,index){
+    return createIslandWorld(theme,Math.min(8,4+Math.floor(index/7)))
+}
+
+// 各世界建立獨立設定，避免共用圖集時互相影響。
+function createIslandWorld(theme,tier){
     const [id,light,dark,accent,terrain]=theme
-    const tier=Math.min(8,4+Math.floor(index/7))
     const stages=createIslandStages(tier)
     return {
         name:'world_'+id,
@@ -89,6 +159,8 @@ const settings = {
     // 蛇頭圖框及蛇身直徑以畫布像素為單位，每格 68 像素。
     player: {
         headSize:82, bodySize:44, scoreFont:25,
+        // 無敵光暈的顏色、週期（毫秒）與每節延遲（毫秒）。
+        starGlow:{color:'#ffaf00',rim:'#fffde0',periodMs:980,delayMs:85},
         // 各外型圖案中心相對圖格中心的垂直偏移。
         centerOffsets:[43,9,25,-5,-9,3,-13]
     },
@@ -303,7 +375,8 @@ const settings = {
             ],
             stages:createIslandStages(4)
         },
-        ...islandThemes.map(createIslandWorld)
+        ...islandThemes.map(createRegularWorld),
+        ...challengeIslands.map(createChallengeWorld)
     ],
     garden: {
         image:'images/garden.png',

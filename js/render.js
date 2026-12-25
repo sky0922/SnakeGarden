@@ -64,6 +64,22 @@ function offset(from,to,progress){
     ctx.translate((X(to)-X(from))*progress,(Y(to)-Y(from))*progress)
 }
 
+// 共用道具柔光貼圖，讓金光從頭往尾傳遞。減少動態效果時保持固定亮度。
+function drawStarGlow(x,y,radius,segment){
+    const glow=S.player.starGlow
+    const phase=(g.glowTime-segment*glow.delayMs)*2*Math.PI/glow.periodMs
+    const pulse=reducedMotion.matches ? 0.6 : (1+Math.sin(phase))/2
+    const spread=radius*(segment===0 ? 1.45 : 1.85)+6*pulse
+    ctx.save()
+    ctx.drawImage(auraTexture(glow.color),x-spread,y-spread,spread*2,spread*2)
+    const ring=radius+Math.min(radius/2,3+2*pulse)
+    box(x-ring,y-ring,2*ring,2*ring,ring,glow.rim)
+    if(radius>12 && segment%3===0){
+        glint(x+radius*0.74,y-radius*0.74,5+5*pulse,glow.color)
+    }
+    ctx.restore()
+}
+
 // 繪製固定地形與逐節跟隨的蛇身。
 function terrain(progress){
     drawGarden()
@@ -71,7 +87,9 @@ function terrain(progress){
         const p=g.trail[i], r=S.player.bodySize/2*Math.min(1,Math.sqrt(lengthNow()-i))
         if(!(r>0)) continue
         offset(p,g.travel?g.trail[i-1]:p,progress)
-        box(X(p)-r,Y(p)-r,2*r,2*r,r,'#286764')
+        if(g.effects.star) drawStarGlow(X(p),Y(p),r,i)
+        const outline=g.effects.star ? S.player.starGlow.color : '#286764'
+        box(X(p)-r,Y(p)-r,2*r,2*r,r,outline)
         box(X(p)-r+3,Y(p)-r+2,2*r-6>0?2*r-6:1,Math.max(1,2*r-7),r,g.outfit[2])
         if(r>12) box(X(p)-13,Y(p)-16,14,9,5,'#ffffff99')
         ctx.restore()
@@ -154,7 +172,10 @@ function drawPlayer(progress){
     const x=fitCenter(X(g.head)+(X(next)-X(g.head))*progress,radius,canvas.width)
     const y=fitCenter(Y(g.head)+(Y(next)-Y(g.head))*progress,radius,canvas.height)
     const shift=(S.player.centerOffsets[index]??0)*width/(atlas.naturalWidth/3 || 1)
-    if(g.effects.star) box(x-radius,y-radius,width,width,radius,'#ffdc49')
+    if(g.effects.star){
+        drawStarGlow(x,y,radius,0)
+        box(x-radius,y-radius,width,width,radius,'#ffdc49')
+    }
     sprite(ctx,index,x,y-shift,width)
     drawPlayerScore(x,y,radius)
 }
