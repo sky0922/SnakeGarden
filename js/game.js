@@ -105,9 +105,10 @@ function objectSprite(kind){
     return pick(fruits)
 }
 
-// 安排物件，敵人出生時離開蛇頭至少三格。
-function spawn(kind){
+// 安排物件，黃金時刻到期補充時避開蛇頭即將踏入的格子。
+function spawn(kind,avoid=null){
     const occupied = new Set([...g.trail,...g.objects.map(o=>o.p)])
+    if(avoid!==null) occupied.add(avoid)
     const free = cells.filter(p=>!occupied.has(p) && !g.walls.has(p) &&
         (kind!=='enemy'||Math.abs(p%W-g.head%W)+Math.abs(Math.floor(p/W)-Math.floor(g.head/W))>3))
     if(!free.length) return
@@ -127,6 +128,7 @@ function start(level){
     const outfit=styleNow()
     g = {coinMultiplier:1,earned:0,level,head,unit,world,local,wallCount,chase,outfit,goal:S.initialGoal*unit,score:outfit[3]*unit,
         trail:[head,head-1,head-2,head-3,head-4],walls:new Set(),objects:[],
+        collectedCoins:0, goldValue:0, pendingDrops:[], rebirthUsed:false, hatchRemaining:0,
         phase:'ready',dir:0,next:0,turns:[],travel:0,glowTime:0,elapsed:0,tick:0,effects:{},ms:Math.max(S.minMs,speed)}
     maze()
     for(let i=0;i<S.foodCount;i++) spawn('food')
@@ -144,24 +146,44 @@ function lengthNow(){
     return g.score/(S.lengthUnit*g.unit)
 }
 
-// 結算碰撞，無敵優先於毒藥與敵人判定。
+// 只轉換水果和敵人，沿用原物件記錄位置、圖案及分數。
+function isGoldCoin(o){
+    return g.effects.goldRush>0 && (o.kind==='food' || o.kind==='enemy')
+}
+
+// 到期時補回撿走的種類，未撿走的物件直接在原位恢復。
+function restoreGoldDrops(){
+    g.effects.goldRush=0
+    for(const kind of g.pendingDrops) spawn(kind,g.head+g.travel)
+    g.pendingDrops.length=0
+}
+
+// 金幣先於一般碰撞處理，避免無敵加分、受傷或消耗護盾。
 function eat(o){
-    if(g.phase==='won' || g.phase==='lost') return
-    applyPickup(o)
+    if(g.phase==='won' || g.phase==='lost' || g.hatchRemaining) return
     const index=g.objects.indexOf(o)
     if(index>=0) g.objects.splice(index,1)
+    if(isGoldCoin(o)){
+        if(index<0) return
+        playSound('eat')
+        g.collectedCoins++
+        g.pendingDrops.push(o.kind)
+        return
+    }
+    applyPickup(o)
+    if(g.score<=0) tryRebirth()
     if(g.score<=0){
         g.phase='lost'
-        g.earned=S.lossReward*g.coinMultiplier
     }else if(g.score>=g.goal){
         g.phase='won'
         if(g.level===worlds.length) save.finished=true
-        g.earned=S.reward*g.coinMultiplier
         save.unlocked=Math.max(save.unlocked,Math.min(worlds.length,g.level+1))
     }else{
         if(!S.items.find(item=>item.id===o.kind)?.once) spawn(o.kind)
         return
     }
+    const base=g.phase==='won' ? S.reward : S.lossReward
+    g.earned=(base+g.collectedCoins*g.goldValue)*g.coinMultiplier
     save.coins+=g.earned
     persist()
 }
@@ -196,8 +218,10 @@ function planMove(){
 
 // 推進一步，撞牆停住，身體可以交疊。
 function step(){
-    if(g.phase!=='play') return
+    if(g.phase!=='play' || g.hatchRemaining) return
+    const wasGold=g.effects.goldRush>0
     for(const key in g.effects) g.effects[key]=Math.max(0,g.effects[key]-g.ms)
+    if(wasGold && !g.effects.goldRush) restoreGoldDrops()
     const ways=neighbors(g.head)
     g.dir=g.travel
     if(ways.includes(g.head+g.dir)){
@@ -209,7 +233,7 @@ function step(){
     }
     if(g.phase!=='play') return
     g.trail.length=Math.min(g.trail.length,Math.max(1,Math.ceil(lengthNow())))
-    if(++g.tick%(g.level<4?3:2) || g.effects.ice) return
+    if(g.hatchRemaining || ++g.tick%(g.level<4?3:2) || g.effects.ice || g.effects.goldRush) return
     for(const o of [...g.objects]){
         if(o.kind!=='enemy') continue
         const free=neighbors(o.p).filter(p=>!g.objects.some(x=>x.p===p) &&

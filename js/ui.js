@@ -58,25 +58,44 @@ function refresh(){
     const doubled=g.coinMultiplier===2
     const hint=g.phase==='play' && !effects.length && !warning
         ? (neighbors(g.head).includes(g.head+g.dir)?'hint':'blocked') : ''
-    const version=JSON.stringify([locale,warning,g.phase,hint,doubled,
+    const version=JSON.stringify([locale,warning,g.phase,hint,doubled,g.collectedCoins,save.skin,g.rebirthUsed,
+        Math.ceil((g.effects.rebirth || 0)/100),
         effects.map(item=>[item.id,Math.ceil(g.effects[item.id]/1000)])])
     // 倒數顯示或狀態真的改變時才重建含 Canvas 的圖示。
     if(statusVersion!==version){
         statusVersion=version
         if(warning || g.phase!=='play'){
             status.textContent=t(warning || g.phase)
-        }else if(effects.length){
+        }else if(effects.length || g.collectedCoins){
             status.replaceChildren()
             for(const item of effects){
-                const seconds=Math.ceil(g.effects[item.id]/1000)
-                status.append(pickupLabel(item,t('seconds',{n:seconds}),t(item.id)))
+                // 復活保護不足一秒，顯示到小數第一位。
+                const seconds=item.id==='star' && g.effects.rebirth && g.effects.star===g.effects.rebirth
+                    ? Math.ceil(g.effects.star/100)/10
+                    : Math.ceil(g.effects[item.id]/1000)
+                const text=item.id==='goldRush'
+                    ? t('goldTimer',{s:seconds,n:g.collectedCoins})
+                    : t('seconds',{n:seconds})
+                status.append(pickupLabel(item,text,pickupDescription(item)))
+            }
+            if(g.collectedCoins && !g.effects.goldRush){
+                status.append(pickupLabel({sheet:'gold',icon:1},t('goldCount',{n:g.collectedCoins})))
             }
         }else{
             status.textContent=t(hint)
         }
+        if(!warning && (g.phase==='play' || g.phase==='ready')){
+            if(g.effects.rebirth || S.skins[save.skin].rebirthMs){
+                const label=document.createElement('span')
+                label.className='rebirthStatus'
+                const key=g.effects.rebirth ? 'reborn' : g.rebirthUsed ? 'rebirthSpent' : 'rebirthReady'
+                label.textContent=t(key)
+                status.append(label)
+            }
+        }
         status.classList.toggle('goldActive',doubled && g.phase==='play' && !warning)
         if(doubled && g.phase==='play' && !warning){
-            if(!effects.length) status.replaceChildren()
+            if(!effects.length && !g.collectedCoins && !S.skins[save.skin].rebirthMs) status.replaceChildren()
             status.prepend(pickupLabel(S.items.find(item=>item.id==='crownCoin'),t('coinActive')))
         }
     }
@@ -139,6 +158,13 @@ function animate(now){
     }
     const delta=lastFrame===null?0:Math.max(0,Math.min(now-lastFrame,100))
     lastFrame=now
+    if(g.hatchRemaining){
+        advanceHatch(delta)
+        if(!g.hatchRemaining) refresh()
+        else if(!reducedMotion.matches) render()
+        syncAnimation(now)
+        return
+    }
     const previous=g.glowTime
     g.glowTime+=delta
     if(g.phase==='ready'){
@@ -149,6 +175,15 @@ function animate(now){
         if(g.elapsed>=g.ms){
             g.elapsed-=g.ms
             update()
+        }else if(g.effects.rebirth && g.elapsed>=g.effects.rebirth){
+            // 在兩格之間準時收回保護，保留破殼後另外吃到的無敵星星。
+            if(g.effects.star===g.effects.rebirth) g.effects.star=0
+            g.effects.rebirth=0
+            refresh()
+        }else if(g.effects.goldRush && g.elapsed>=g.effects.goldRush){
+            // 最後不足一格的時間也準時結束，暫停時不推進。
+            restoreGoldDrops()
+            refresh()
         }else{
             render()
         }
@@ -172,9 +207,16 @@ function update(){
         const won=g.phase==='won'
         panel(t(won?'win':'lose',{n:g.earned}),false)
         if(won) celebrate()
-        if(g.coinMultiplier===2){
-            const message=t('coinPaid',{n:won?S.reward:S.lossReward,total:g.earned})
-            const receipt=pickupLabel(S.items.find(item=>item.id==='crownCoin'),message)
+        if(g.coinMultiplier===2 || g.collectedCoins){
+            const base=won ? S.reward : S.lossReward
+            const bonus=g.coinMultiplier===2 ? ' × 2' : ''
+            const message=g.collectedCoins
+                ? t('goldPaid',{base,n:g.collectedCoins,value:g.goldValue,bonus,total:g.earned})
+                : t('coinPaid',{n:base,total:g.earned})
+            const icon=g.coinMultiplier===2
+                ? S.items.find(item=>item.id==='crownCoin')
+                : {sheet:'gold',icon:1}
+            const receipt=pickupLabel(icon,message)
             receipt.classList.add('coinReceipt')
             el('content').append(receipt)
         }

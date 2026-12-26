@@ -159,6 +159,7 @@ const settings = {
     // 蛇頭圖框及蛇身直徑以畫布像素為單位，每格 68 像素。
     player: {
         headSize:82, bodySize:44, scoreFont:25,
+        hatchMs:1200, // 火焰蛋演出毫秒數，不占用復活後的無敵時間
         // 無敵光暈的顏色、週期（毫秒）與每節延遲（毫秒）。
         starGlow:{color:'#ffaf00',rim:'#fffde0',periodMs:980,delayMs:85},
         // 各外型圖案中心相對圖格中心的垂直偏移。
@@ -413,15 +414,25 @@ const settings = {
             ['thunder',14,'#ffcf39',26,2,{reach:15,bonus:15}],
             ['stellar',15,'#a17bea',30,2,{reach:20,bonus:20}],
             ['galaxy',16,'#665dd7',35,2,{reach:30,bonus:25}]
+        ]},
+        // 重生保護時間以毫秒計算，各星級共用，每局只觸發一次。
+        {name:'phoenix', price:150, rebirthMs:500, rebirthRatio:0.5, stars:[
+            ['phoenix',17,'#ff9332',20,2,{guard:1,bonus:1}],
+            ['firewing',18,'#f9632e',22,2,{guard:2,bonus:2}],
+            ['rosefire',19,'#ec4768',24,2,{guard:3,bonus:3}],
+            ['dawnfire',20,'#ba4bd8',28,2,{guard:4,bonus:4}],
+            ['sunPhoenix',21,'#ffb317',30,2,{guard:5,bonus:5}]
         ]}
     ],
     // 所有場景共用，圖格編號由左至右、由上至下。
     pickups: {
         sheets:{
             orchard:{image:'images/pickups.png', columns:4, rows:3},
-            crown:{image:'images/crown-coin.png', columns:1, rows:1}
+            crown:{image:'images/crown-coin.png', columns:1, rows:1},
+            gold:{image:'images/gold.svg', columns:2, rows:1}
         },
         fruitSize:42, itemSize:55,
+        gold:{size:51, spinMs:1350, flashMs:1100, fastMs:440, warningMs:3000},
         // 每次呼吸的毫秒數、光暈半徑與強度。
         glow:{periodMs:1900, radius:43, intensity:0.9, color:'#ffbe32'},
         fruits:[5,6,7,8,9,10,11]
@@ -429,6 +440,13 @@ const settings = {
     items: [
         {id:'crownCoin', sheet:'crown', icon:0, level:1, action:'doubleCoins',
             chance:0.5, once:true, glow:'#ffae00', size:67, periodMs:1650},
+        {
+            id:'goldRush', sheet:'gold', icon:0, level:1, action:'startGoldRush',
+            once:true, glow:'#ffcf19',
+            chance:0.2,       // 每局出現機率，0 為不出現，1 為必出
+            durationMs:15000, // 持續時間（毫秒），1000 毫秒等於 1 秒
+            coinValue:1       // 每枚金幣的獎勵金額，皇冠翻倍前計算
+        },
         {id:'star', glow:'#ffb000', icon:0, level:1, seconds:5},
         {id:'poison', glow:'#bc48ff', harmful:true, action:'poison', icon:1, level:2},
         {id:'double', glow:'#00c8ec', icon:2, level:4, seconds:7},

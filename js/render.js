@@ -7,17 +7,26 @@ canvas.width=W*size
 canvas.height=H*size
 
 const evolutions=new Image()
+const phoenix=new Image()
 // 圖集載入完畢時補畫已開啟的工坊及當局角色。
-evolutions.onload=()=>{
+function refreshOutfits(){
     if(!g) return
     renderIfVisible()
     if(pageActive() && modal.open && modal.classList.contains('store')) drawShop()
 }
+evolutions.onload=refreshOutfits
+phoenix.onload=refreshOutfits
 evolutions.src='images/evolutions.png'
+phoenix.src='images/phoenix.svg'
 
-// 原圖集編號保持不變，進化圖集接續使用 9 至 16。
-
+// 原圖集編號保持不變，進化圖集使用 9～16，鳳凰橫排圖集使用 17～21。
 function sprite(c,index,x,y,width){
+    if(index>=17 && index<=21){
+        if(!phoenix.naturalWidth) return
+        const side=phoenix.naturalHeight
+        c.drawImage(phoenix,(index-17)*side,0,side,side,x-width/2,y-width/2,width,width)
+        return
+    }
     if(index>=9){
         if(!evolutions.naturalWidth) return
         const frame=index-9
@@ -83,6 +92,7 @@ function drawStarGlow(x,y,radius,segment){
 // 繪製固定地形與逐節跟隨的蛇身。
 function terrain(progress){
     drawGarden()
+    if(g.hatchRemaining) return
     for(let i=g.trail.length-1;i>0;i--){
         const p=g.trail[i], r=S.player.bodySize/2*Math.min(1,Math.sqrt(lengthNow()-i))
         if(!(r>0)) continue
@@ -104,7 +114,9 @@ function render(){
     ctx.textBaseline='middle'
     for(const o of g.objects){
         const p=o.p
-        if(o.kind==='crownCoin'){
+        if(isGoldCoin(o)){
+            drawGoldCoin(o,X(p),Y(p))
+        }else if(o.kind==='crownCoin'){
             drawCrownCoin(o,X(p),Y(p))
         }else if(o.kind==='enemy'){
             offset(p,o.previous??p,1-progress)
@@ -163,6 +175,84 @@ function drawPlayerScore(x,y,radius){
     ctx.fillText(String(g.score),cx,cy)
 }
 
+// 以交錯的焰尖包住蛋殼，外層紅橙、內層金黃。
+function drawHatchFlames(time){
+    for(let i=-2;i<=2;i++){
+        const x=i*13
+        const sway=Math.sin(time*17+i*2)
+        const height=76-Math.abs(i)*13+9*sway
+        ctx.save()
+        ctx.translate(x,22)
+        for(const color of ['#ff5824','#ffdf45']){
+            ctx.fillStyle=color
+            ctx.beginPath()
+            ctx.moveTo(-13,0)
+            ctx.bezierCurveTo(-26,-25,5,-height+24,sway*12,-height)
+            ctx.bezierCurveTo(4,-height+27,25,-22,13,0)
+            ctx.quadraticCurveTo(0,15,-13,0)
+            ctx.fill()
+            ctx.scale(0.63,0.72)
+        }
+        ctx.restore()
+    }
+}
+
+// 後半段讓蛋殼輕晃並逐段露出裂紋。
+function drawFlameEgg(time){
+    ctx.save()
+    ctx.rotate(Math.sin(time*42)*Math.max(0,time-0.25)*0.36)
+    const shell=ctx.createRadialGradient(-9,-13,2,0,0,32)
+    shell.addColorStop(0,'white')
+    shell.addColorStop(0.6,'#fff5ad')
+    shell.addColorStop(1,'#ffb321')
+    ctx.fillStyle=shell
+    ctx.strokeStyle='#a43814'
+    ctx.lineWidth=3
+    ctx.beginPath()
+    ctx.moveTo(0,-32)
+    ctx.bezierCurveTo(21,-32,43,31,0,31)
+    ctx.bezierCurveTo(-43,31,-21,-32,0,-32)
+    ctx.fill()
+    ctx.stroke()
+    glint(-6,9,8,'#e77b0a')
+    if(time>0.4){
+        ctx.strokeStyle='#a43814'
+        ctx.lineWidth=3
+        ctx.beginPath()
+        ctx.moveTo(1,-31)
+        ctx.lineTo(-5,-18)
+        ctx.lineTo(6,-12)
+        if(time>0.52) ctx.lineTo(1,0)
+        if(time>0.61) ctx.lineTo(15,8)
+        ctx.stroke()
+    }
+    ctx.restore()
+}
+
+// 孵化時固定在碰撞位置，破殼後星火向外散開並顯示穿戴中的造型。
+function drawRebirth(x,y,index,width){
+    const time=reducedMotion.matches ? 0 : 1-g.hatchRemaining/S.player.hatchMs
+    const burst=Math.max(0,(time-0.68)/0.32)
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.drawImage(auraTexture('#ff8520'),-62,-62,124,124)
+    ctx.globalAlpha=1-burst
+    drawHatchFlames(time)
+    if(!burst){
+        drawFlameEgg(time)
+    }else{
+        for(let i=0;i<10;i++){
+            const angle=i*Math.PI/5
+            const r=24+burst*53
+            glint(r*Math.cos(angle),r*Math.sin(angle),8-5*burst,'#ff8b13')
+        }
+        ctx.globalAlpha=1
+        const scale=1-0.55*(1-burst)**3+0.14*Math.sin(Math.PI*burst)
+        sprite(ctx,index,0,0,width*scale)
+    }
+    ctx.restore()
+}
+
 // 使用圖案中心對齊蛇身，保持原始長寬比例，碰撞仍依格子判定。
 function drawPlayer(progress){
     const index=g.outfit[1]
@@ -171,6 +261,10 @@ function drawPlayer(progress){
     const next=g.head+g.travel
     const x=fitCenter(X(g.head)+(X(next)-X(g.head))*progress,radius,canvas.width)
     const y=fitCenter(Y(g.head)+(Y(next)-Y(g.head))*progress,radius,canvas.height)
+    if(g.hatchRemaining){
+        drawRebirth(x,y,index,width)
+        return
+    }
     const shift=(S.player.centerOffsets[index]??0)*width/(atlas.naturalWidth/3 || 1)
     if(g.effects.star){
         drawStarGlow(x,y,radius,0)

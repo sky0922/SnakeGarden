@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="200" viewBox="0 0 1000 200">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff9ab"/><stop offset=".45" stop-color="#ffcf23"/><stop offset="1" stop-color="#f65915"/>
+    </linearGradient>
+    <linearGradient id="fire" x2=".3" y2="1">
+      <stop stop-color="#ffca39"/><stop offset=".6" stop-color="#ff5525"/><stop offset="1" stop-color="#bd1638"/>
+    </linearGradient>
+    <radialGradient id="cream" cy=".24" r=".8">
+      <stop stop-color="#fff"/><stop offset=".76" stop-color="#fff5cc"/><stop offset="1" stop-color="#ffc26e"/>
+    </radialGradient>
+    <g id="wing" stroke="#812442" stroke-width="4" stroke-linejoin="round">
+      <path d="M62 101Q24 88 10 48Q-1 80 22 100L7 93Q8 120 31 127L17 126Q22 148 59 144Z" fill="currentColor"/>
+      <path d="M55 110Q32 101 18 81Q24 109 48 117L21 110Q31 131 55 131Z" stroke="none" fill="url(#sun)"/>
+    </g>
+    <g id="plume" stroke="#882237" stroke-linejoin="round" stroke-width="4">
+      <path d="M96 76C49 52 102 33 90 5C124 21 102 39 121 33C137 56 114 71 96 76Z" fill="url(#fire)"/>
+      <path d="M99 67Q82 58 103 33Q101 48 113 46Q115 58 99 67" fill="#fff371" stroke="none"/>
+    </g>
+    <g id="fan">
+      <use href="#plume" transform="rotate(-38 100 85)"/>
+      <use href="#plume" transform="rotate(38 100 85)"/>
+    </g>
+    <g id="eye">
+      <ellipse rx="12" ry="17" fill="#44203a"/>
+      <ellipse cy="8" rx="8" ry="6" fill="#a85530"/>
+      <circle cx="-4" cy="-7" r="5" fill="white"/>
+      <circle cx="5" cy="6" r="2.5" fill="#ffefba"/>
+    </g>
+    <g id="bird" stroke-linejoin="round">
+      <use href="#wing"/>
+      <use href="#wing" transform="translate(200) scale(-1 1)"/>
+      <path d="M52 152Q51 177 84 175L100 194L116 175Q149 177 148 152" fill="url(#sun)" stroke="#93274a" stroke-width="5"/>
+      <path d="M100 48C47 48 31 88 36 119L24 114Q30 150 61 160Q100 179 139 160Q170 150 176 114L164 119C169 88 153 48 100 48Z" fill="currentColor" stroke="#76203e" stroke-width="5"/>
+      <path d="M100 110C62 65 30 108 51 139C66 168 134 168 149 139C170 108 138 65 100 110" fill="url(#cream)"/>
+      <path d="M56 80Q69 60 91 60" fill="none" stroke="#fff9c3" stroke-width="7" stroke-linecap="round" opacity=".66"/>
+      <ellipse cx="60" cy="137" rx="10" ry="5" fill="#ff947a"/>
+      <ellipse cx="140" cy="137" rx="10" ry="5" fill="#ff947a"/>
+      <use href="#eye" x="74" y="119"/>
+      <use href="#eye" x="126" y="119"/>
+      <path d="M87 132Q100 118 113 132Q110 141 100 146Q90 141 87 132Z" fill="url(#sun)" stroke="#9a4121" stroke-width="3"/>
+      <path d="M92 132Q100 135 108 132" fill="none" stroke="#ba5916" stroke-width="2"/>
+    </g>
+    <g id="jewel">
+      <path d="M100 62L113 80L100 98L87 80Z" fill="#26d2e9" stroke="#ffec75" stroke-width="4"/>
+      <path d="M100 68L100 82L93 80Z" fill="white"/>
+    </g>
+    <g id="crown">
+      <path d="M71 42L87 51L100 28L113 51L129 42L120 68Q100 61 80 68Z" fill="url(#sun)" stroke="#aa4723" stroke-width="3"/>
+      <circle cx="100" cy="52" r="6" fill="#e21b53"/>
+    </g>
+  </defs>
+  <!-- 一星幼鳳、二星赤翼、三星霞羽、四星紫焰、五星金日 -->
+  <g color="#ff9332">
+    <use href="#plume" transform="translate(30 21) scale(.7)"/>
+    <use href="#bird"/>
+  </g>
+  <g transform="translate(200)" color="#f64928">
+    <use href="#plume"/><use href="#bird"/>
+    <path d="M85 72L100 81L115 72L100 95Z" fill="#ffe569"/>
+  </g>
+  <g transform="translate(400)" color="#eb3966">
+    <use href="#fan"/><use href="#plume"/><use href="#bird"/><use href="#jewel"/>
+  </g>
+  <g transform="translate(600)" color="#aa42d3">
+    <use href="#fan"/><use href="#plume"/><use href="#bird"/><use href="#crown"/><use href="#jewel"/>
+  </g>
+  <g transform="translate(800)" color="#ffae13">
+    <circle cx="100" cy="96" r="84" stroke="#ffb013" fill="none" stroke-width="10"/>
+    <circle cx="100" cy="96" r="84" stroke="#fffaa1" fill="none" stroke-width="4"/>
+    <use href="#fan"/><use href="#plume"/><use href="#bird"/><use href="#crown"/><use href="#jewel"/>
+    <path d="M40 84L72 88L57 97ZM160 84L128 88L143 97Z" fill="#ef422a"/>
+  </g>
+</svg>

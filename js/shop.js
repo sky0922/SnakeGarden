@@ -87,6 +87,10 @@ function drawShop(){
     const points = previous ? previous[3]+' → '+score : score
     const duration = previous && previous[4]!==seconds ? previous[4]+' → '+seconds : seconds
     el('abilities').textContent = t('base',{n:points})+'\n'+t('duration',{n:duration})
+    if(skin.rebirthMs){
+        const text=t('rebirth',{s:skin.rebirthMs/1000,p:skin.rebirthRatio*100})
+        el('abilities').append('\n'+text)
+    }
     for(const [key,value] of Object.entries(skills)){
         el('abilities').append('\n'+t(key,{n:value}))
     }
@@ -128,11 +132,13 @@ function purchaseSelected(){
     selectSkin(selectedSkin)
 }
 
-// 儲存下局使用的外型，這局仍使用開局時的能力。
+// 立即換裝與套用技能，僅出發前重算起始分數，保留當局進度及已啟動的倒數。
 function equipSelected(tier){
     if(!Number.isInteger(tier) || tier<0 || tier>=(save.ranks[selectedSkin] || 0)) return
     save.looks[selectedSkin]=tier
     save.skin=selectedSkin
+    g.outfit=styleNow()
+    if(g.phase==='ready') g.score=g.outfit[3]*g.unit
     persist()
     refresh()
     previewTier(tier)

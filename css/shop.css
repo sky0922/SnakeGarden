@@ -36,7 +36,7 @@ dialog.store {
 .catalog p { font-size: 15px; margin: 18px 0 0 }
 #characters,#evolution {
     display: grid;
-    grid-template-columns: repeat(3,1fr);
+    grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 10px;
 }
 #characters { margin-bottom: 22px }
@@ -89,7 +89,7 @@ dialog.store {
     .store #content { grid-template-columns: 1fr }
     dialog.store { padding: 10px }
     .catalog,.preview { padding: 9px }
-    .catalog canvas { width: 60px }
+    .catalog canvas { width: min(100%,60px) }
     #evolution canvas { width: 40px }
     #characters { margin-bottom: 12px }
     .catalog h3 { margin-bottom: 5px; font-size: 16px }
@@ -113,8 +113,10 @@ dialog.store {
     #outfit { font-size: 17px }
 }
 
-/* 預留四行能力與一列操作，切換角色時維持視窗與卡片位置。 */
-#abilities { min-height: 4lh; font-size: 15px }
+/* 鳳凰多一行復活說明，預留五行避免切換時位移。 */
+#abilities { min-height: 5lh; font-size: 15px }
+#characters button { overflow-wrap: anywhere }
+#characters span { font-size: clamp(10px, 2.7vw, 14px) }
 #notice { min-height: 1lh }
 #evolution button { overflow-wrap: anywhere }
 .shopActions {

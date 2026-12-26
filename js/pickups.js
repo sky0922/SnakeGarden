@@ -42,9 +42,15 @@ function pickupLabel(item,text,description=''){
     return label
 }
 
+// 指南和倒數的無障礙說明共用道具設定。
+function pickupDescription(item){
+    if(item.id!=='goldRush') return t(item.id)
+    return t(item.id,{s:item.durationMs/1000,value:item.coinValue})
+}
+
 // 只在語言、關卡或圖集更新時重建指南。
 function updateGuide(){
-    const version=locale+'-'+g.level+'-'+g.outfit[1]
+    const version=[locale,g.level,g.outfit[1],ability('reach'),ability('guard')].join('-')
     if(guideVersion===version) return
     guideVersion=version
     document.querySelector('[data-text="guide"]').textContent=t(g.world.image?'field':'guide')
@@ -55,7 +61,7 @@ function updateGuide(){
     el('foodGuide').replaceChildren(pickupLabel({icon:S.pickups.fruits[0]},t('food')))
     el('items').replaceChildren()
     for(const item of S.items){
-        if(g.level>=item.level) el('items').append(pickupLabel(item,t(item.id)))
+        if(g.level>=item.level) el('items').append(pickupLabel(item,pickupDescription(item)))
     }
 }
 
@@ -111,6 +117,33 @@ function drawAura(object,x,y){
     ctx.drawImage(auraTexture(color),x-radius,y-radius,radius*2,radius*2)
     glint(x+22,y-21,3+6*pulse,color)
     glint(x-23,y+15,2+4*pulse,color)
+    ctx.restore()
+}
+
+// 系統切換減少動態效果時立即更新靜止畫面。
+reducedMotion.addEventListener('change',()=>{
+    if(g) render()
+})
+
+// 繞垂直軸旋轉的金幣，最後三秒只加快星芒，避免整張地圖同步閃動。
+function drawGoldCoin(object,x,y){
+    const config=S.pickups.gold
+    const time=reducedMotion.matches ? 0 : g.glowTime
+    const offset=reducedMotion.matches ? 0 : object.p*2.4
+    const fast=g.effects.goldRush-g.elapsed<=config.warningMs
+    const period=fast ? config.fastMs : config.flashMs
+    const shine=(1+Math.sin(time*2*Math.PI/period+offset))/2
+    const face=Math.abs(Math.cos(time*2*Math.PI/config.spinMs+offset))
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.globalAlpha=0.35+shine*0.45
+    ctx.drawImage(auraTexture('#ffbb11'),-34,-34,68,68)
+    ctx.globalAlpha=1
+    ctx.save()
+    ctx.scale(0.18+0.82*face,1)
+    drawPickup(ctx,1,0,0,config.size,'gold')
+    ctx.restore()
+    glint(12+5*face,-17,2+7*shine,'#ef9000')
     ctx.restore()
 }
 

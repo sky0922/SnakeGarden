@@ -61,6 +61,14 @@ body{padding:3px}section{width:calc((100dvh - 150px)*1.3077)}#guide{line-height:
 .pickupLabel canvas { flex: none; width: 25px; height: 25px; background: transparent; border-radius: 0 }
 #items .pickupLabel { display: flex; margin-top: 2px }
 #status .pickupLabel { margin-inline: 5px }
+.rebirthStatus {
+    display:inline-block;
+    margin-inline:5px;
+    border-radius:12px;
+    padding:2px 8px;
+    color:#932d10;
+    background:#ffecac;
+}
 #items { max-height: 30dvh; overflow-y: auto }
 @media(max-width:600px),(max-height:620px){
     .pickupLabel canvas { width: 18px; height: 18px }
