@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1200" viewBox="0 0 800 600" stroke-linejoin="round" stroke-linecap="round">
+  <title>小蛇果果島・魔法道具與七彩鮮果</title>
+  <defs>
+    <linearGradient id="gold" x2=".25" y2="1">
+      <stop stop-color="#fffda2"/><stop offset=".38" stop-color="#ffdb23"/><stop offset=".8" stop-color="#ff9c05"/><stop offset="1" stop-color="#fa6007"/>
+    </linearGradient>
+    <radialGradient id="ruby" cx=".33" cy=".23" r=".84">
+      <stop stop-color="#ff9586"/><stop offset=".35" stop-color="#ff4545"/><stop offset=".72" stop-color="#eb153c"/><stop offset=".91" stop-color="#b2083e"/><stop offset="1" stop-color="#ff4464"/>
+    </radialGradient>
+    <linearGradient id="green" x2=".24" y2="1">
+      <stop stop-color="#f0ff74"/><stop offset=".36" stop-color="#a2db1f"/><stop offset=".8" stop-color="#53b425"/><stop offset="1" stop-color="#20853d"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".15" y2="1">
+      <stop stop-color="#b6ffff"/><stop offset=".43" stop-color="#27dfff"/><stop offset=".84" stop-color="#0074ee"/><stop offset="1" stop-color="#5340d4"/>
+    </linearGradient>
+    <radialGradient id="purple" cx=".32" cy=".23" r=".84">
+      <stop stop-color="#f2a3ff"/><stop offset=".52" stop-color="#bd42eb"/><stop offset=".87" stop-color="#6f12ab"/><stop offset="1" stop-color="#9e4cdc"/>
+    </radialGradient>
+    <linearGradient id="peach" x2=".18" y2="1">
+      <stop stop-color="#ff5268"/><stop offset=".45" stop-color="#ff8996"/><stop offset=".82" stop-color="#ffc397"/><stop offset="1" stop-color="#fff1a6"/>
+    </linearGradient>
+    <radialGradient id="orange" cx=".34" cy=".27" r=".8">
+      <stop stop-color="#fff05b"/><stop offset=".36" stop-color="#ffc016"/><stop offset=".8" stop-color="#ff7800"/><stop offset=".95" stop-color="#ef4a00"/><stop offset="1" stop-color="#ffa329"/>
+    </radialGradient>
+    <g id="leaf">
+      <path d="M0 0C1-39 39-49 72-24Q54 9 15 5Z" fill="url(#green)" stroke="#315914" stroke-width="5"/>
+      <path d="M4 0Q23-24 60-24Q30-20 15 3" fill="#338527"/>
+      <path d="M13-20Q25-33 41-31" stroke="#f2ff91" stroke-width="5" fill="none"/>
+    </g>
+    <g id="shine" fill="white">
+      <ellipse rx="16" ry="8" transform="rotate(-37)"/>
+      <circle cx="-16" cy="17" r="4.6"/>
+    </g>
+    <path id="twinkle" d="M0-22Q2-3 17 0Q2 2 0 22Q-2 3-17 0Q-2-3 0-22" fill="#fffdeb" stroke="#ffdb67" stroke-width="2"/>
+    <g id="pip">
+      <path d="M0-7C-11 6 0 11 4 6Q7 1 0-7" fill="#ffde51" stroke="#be3e13" stroke-width="2"/>
+      <circle cx="-1" cy="-1" r="2" fill="#ffffbd"/>
+    </g>
+    <g id="grape">
+      <circle r="34" fill="url(#purple)" stroke="#4f166e" stroke-width="5"/>
+      <use xlink:href="#shine" transform="translate(-12 -15) scale(.57)"/>
+    </g>
+    <g id="cherry">
+      <path d="M0-36C42-57 63 8 28 33C-4 56-47 35-46-4C-46-31-25-49 0-36Z" stroke="#921036" stroke-width="5" fill="url(#ruby)"/>
+      <path d="M-10-30Q0-24 11-31" fill="none" stroke="#a61331" stroke-width="5"/>
+      <use xlink:href="#shine" transform="translate(-22 -17) scale(.72)"/>
+    </g>
+    <g id="banana">
+      <path d="M0 0C13 39-5 88-75 103Q-92 101-91 115C-81 150 5 139 25 77Q37 38 11-4Z" fill="url(#gold)" stroke="#8d4009" stroke-width="5"/>
+      <path d="M-73 115Q5 112 12 40Q-2 99-73 108Z" fill="#fff6a3"/>
+      <path d="M-70 126Q-22 135 12 87" fill="none" stroke="#ed7907" stroke-width="4"/>
+      <path d="M-83 103L-93 104L-96 115L-84 121L-78 110Z" fill="#76351b"/>
+    </g>
+    <path id="branch" d="M0 0V-81M-23-62L0-40L23-62" fill="none"/>
+    <g id="flake">
+      <use xlink:href="#branch"/>
+      <use xlink:href="#branch" transform="rotate(60)"/>
+      <use xlink:href="#branch" transform="rotate(120)"/>
+      <use xlink:href="#branch" transform="rotate(180)"/>
+      <use xlink:href="#branch" transform="rotate(240)"/>
+      <use xlink:href="#branch" transform="rotate(300)"/>
+    </g>
+  </defs>
+  <!-- 0 無敵星星 -->
+  <g id="star" transform="translate(6 6) scale(.94)">
+    <path d="M83 22Q100-6 117 22L140 60L181 69Q205 76 184 100L154 131L158 173Q156 196 134 184L100 166L64 184Q41 196 42 170L46 131L15 98Q-4 73 23 67L61 60Z" fill="url(#gold)" stroke="#a7480e" stroke-width="6"/>
+    <path d="M25 87L68 73L99 22L82 82ZM109 34L133 73L177 82L126 81Z" fill="#fffec3"/>
+    <path d="M51 168L57 125L26 96L68 119ZM149 170L100 151L61 173L100 160Z" fill="#ffc832"/>
+    <g fill="#492337"><ellipse cx="75" cy="99" rx="8" ry="13"/><ellipse cx="125" cy="99" rx="8" ry="13"/></g>
+    <g fill="white"><circle cx="73" cy="94" r="3"/><circle cx="123" cy="94" r="3"/></g>
+    <path d="M85 114Q100 119 115 114C115 140 85 140 85 114Z" fill="#601632" stroke="#782130" stroke-width="3"/>
+    <path d="M90 126Q100 118 110 126Q100 136 90 126" fill="#ff7082"/>
+    <path d="M58 116L68 117M132 117L142 116" stroke="#ff7165" stroke-width="10"/>
+    <use xlink:href="#twinkle" transform="translate(153 33) scale(.79)"/>
+    <use xlink:href="#twinkle" transform="translate(23 149) scale(.63)"/>
+  </g>
+  <!-- 1 毒藥 -->
+  <g id="poison" transform="translate(200)">
+    <path d="M67 16Q100 4 133 16L125 55H75Z" fill="#bd7140" stroke="#62304a" stroke-width="6"/>
+    <ellipse cx="100" cy="17" rx="31" ry="9" fill="#ffca7e" stroke="#84453c" stroke-width="4"/>
+    <path d="M69 45H131V64C201 92 188 190 100 190C12 190-1 92 69 64Z" fill="#dfd9ff" stroke="#492065" stroke-width="6"/>
+    <path d="M40 100Q60 86 100 98Q137 108 160 94C200 200 7 215 40 100Z" fill="url(#purple)" stroke="#7934ab" stroke-width="4"/>
+    <path d="M46 87Q51 79 68 74M44 112L43 122" stroke="white" stroke-width="8" fill="none"/>
+    <rect x="54" y="36" width="92" height="24" rx="12" fill="#ba92f7" stroke="#482069" stroke-width="6"/>
+    <path d="M66 45H107" stroke="white" stroke-width="6"/>
+    <path d="M81 143C52 122 73 97 100 97C127 97 148 122 119 143V154H81Z" fill="#fffbee" stroke="#4c195d" stroke-width="5"/>
+    <g fill="#421753"><circle cx="87" cy="125" r="8"/><circle cx="113" cy="125" r="8"/><path d="M100 132L94 141H106Z"/></g>
+    <path d="M95 154V148M105 154V148" stroke="#4c195d" stroke-width="4"/>
+    <circle cx="146" cy="115" r="6" fill="#ff9ffa"/>
+  </g>
+  <!-- 2 加倍鑽石 -->
+  <g id="diamond" transform="translate(400)">
+    <path d="M12 78L52 31L144 23L188 72L106 181Q100 189 93 181Z" fill="url(#sky)" stroke="#13498e" stroke-width="7"/>
+    <path d="M17 77L54 35L68 77ZM106 32L143 27L136 74L68 77Z" fill="#9cffff"/>
+    <path d="M54 35L106 32L68 77ZM143 27L184 72L136 74Z" fill="#36b6ff"/>
+    <path d="M18 80L68 77L100 180ZM136 74L183 74L100 180Z" fill="#1477eb"/>
+    <path d="M18 80L44 80L100 180ZM136 74L162 74L100 180Z" fill="#5443d9" opacity=".65"/>
+    <path d="M68 77L100 180L136 74Z" fill="#54e7ff"/>
+    <path d="M17 79L183 72M54 35L68 77L106 32L136 74L143 27M68 77L100 177L136 74" fill="none" stroke="#eaffff" stroke-width="4"/>
+    <use xlink:href="#twinkle" transform="translate(47 63) scale(1.25)"/>
+    <use xlink:href="#twinkle" x="165" y="139"/>
+  </g>
+  <!-- 3 冰凍 -->
+  <g id="snow" transform="translate(700 100)">
+    <use xlink:href="#flake" stroke="#184ab1" stroke-width="30"/>
+    <use xlink:href="#flake" stroke="#5fcaff" stroke-width="21"/>
+    <use xlink:href="#flake" stroke="#edffff" stroke-width="10"/>
+    <path d="M0-30L26-15V15L0 30L-26 15V-15Z" fill="url(#sky)" stroke="#e5ffff" stroke-width="5"/>
+    <use xlink:href="#twinkle"/>
+  </g>
+  <!-- 4 愛心護盾 -->
+  <g id="shield" transform="translate(0 200)">
+    <path d="M100 10Q139 38 179 36C184 125 149 169 100 190C51 169 16 125 21 36Q61 38 100 10Z" fill="url(#gold)" stroke="#87380e" stroke-width="6"/>
+    <path d="M100 31Q135 53 160 54Q157 135 100 168Q43 135 40 54Q65 53 100 31Z" fill="url(#sky)" stroke="#7e430d" stroke-width="5"/>
+    <path d="M100 35V163Q47 134 44 57Q65 56 100 35" fill="#0754c4" opacity=".55"/>
+    <path d="M100 81C70 45 34 91 100 132C166 91 130 45 100 81Z" fill="url(#ruby)" stroke="#fff9c6" stroke-width="6"/>
+    <path d="M77 88L82 83M33 48Q65 47 96 24" fill="none" stroke="#fffdd1" stroke-width="6"/>
+    <use xlink:href="#twinkle" x="159" y="50"/>
+  </g>
+  <!-- 5 草莓 -->
+  <g id="berry" transform="translate(200 200)">
+    <path d="M48 46C69 32 112 31 150 58C186 82 169 120 132 153C100 182 51 203 33 165Q12 82 48 46Z" fill="url(#ruby)" stroke="#851538" stroke-width="6"/>
+    <path d="M40 147Q64 197 145 127Q105 172 61 177Q45 175 40 147" fill="#ff7066" opacity=".6"/>
+    <use xlink:href="#shine" transform="translate(60 75) rotate(-15) scale(1.2)"/>
+    <g transform="rotate(14 100 110)">
+      <use xlink:href="#pip" x="73" y="99"/><use xlink:href="#pip" x="102" y="89"/>
+      <use xlink:href="#pip" x="136" y="94"/><use xlink:href="#pip" x="53" y="130"/>
+      <use xlink:href="#pip" x="87" y="125"/><use xlink:href="#pip" x="119" y="124"/>
+      <use xlink:href="#pip" x="77" y="155"/><use xlink:href="#pip" x="105" y="149"/>
+    </g>
+    <path d="M123 50Q127 26 110 14" stroke="#4c621a" stroke-width="12" fill="none"/>
+    <path d="M119 43Q95 14 67 30Q69 48 98 51Q75 58 75 82Q98 86 117 64Q124 89 147 91Q156 73 143 61Q162 68 183 56Q169 30 145 42Q158 27 149 18Q127 20 119 43Z" fill="url(#green)" stroke="#345b1b" stroke-width="5"/>
+    <path d="M94 69L111 54M139 78L131 59" stroke="#dff552" stroke-width="5"/>
+    <use xlink:href="#twinkle" transform="translate(149 112) scale(.7)"/>
+  </g>
+  <!-- 6 蘋果 -->
+  <g id="apple" transform="translate(400 200)">
+    <path d="M99 61C30 24-5 112 47 170Q68 194 100 180Q138 194 159 164C201 106 172 26 99 61Z" fill="url(#ruby)" stroke="#8d1234" stroke-width="6"/>
+    <path d="M49 147Q76 176 104 164Q140 174 162 139Q142 185 100 174Q66 187 49 147" fill="#ff7282" opacity=".42"/>
+    <path d="M79 64Q97 78 120 63" stroke="#b8132c" stroke-width="7" fill="none"/>
+    <path d="M100 66Q105 35 83 19" stroke="#682325" stroke-width="15" fill="none"/>
+    <path d="M99 53Q97 33 82 18" stroke="#ce7a27" stroke-width="6" fill="none"/>
+    <use xlink:href="#leaf" transform="translate(101 49) rotate(-3)"/>
+    <use xlink:href="#shine" transform="translate(58 89) scale(1.24)"/>
+    <use xlink:href="#twinkle" x="145" y="108"/>
+  </g>
+  <!-- 7 香蕉 -->
+  <g id="bananas" transform="translate(599 207) scale(.90)">
+    <use xlink:href="#banana" transform="translate(137 36) rotate(18)"/>
+    <use xlink:href="#banana" transform="translate(133 29) rotate(-2) scale(1.13 1.1)"/>
+    <use xlink:href="#banana" transform="translate(138 34) rotate(-21) scale(.93 1.17)"/>
+    <path d="M124 53L121 23L149 19L155 52" fill="#eeb51c" stroke="#79411b" stroke-width="5"/>
+    <rect x="114" y="12" width="42" height="20" rx="9" fill="#af5e21" stroke="#743416" stroke-width="5" transform="rotate(-6 135 22)"/>
+    <path d="M123 19L140 17" stroke="#ffc354" stroke-width="4"/>
+    <use xlink:href="#twinkle" transform="translate(113 121) scale(.82)"/>
+  </g>
+  <!-- 8 葡萄 -->
+  <g id="grapes" transform="translate(0 400)">
+    <path d="M48 62L75 144L111 165L166 80L109 45Z" fill="#591355"/>
+    <path d="M97 66C111 12 58 2 53 31C50 53 79 48 67 32" fill="none" stroke="#582a29" stroke-width="10"/>
+    <use xlink:href="#grape" transform="translate(95 156) scale(.9)"/>
+    <use xlink:href="#grape" x="66" y="119"/>
+    <use xlink:href="#grape" x="132" y="120"/>
+    <use xlink:href="#grape" x="48" y="78"/>
+    <use xlink:href="#grape" x="150" y="75"/>
+    <use xlink:href="#grape" x="97" y="85"/>
+    <use xlink:href="#leaf" transform="translate(97 45) rotate(8) scale(1.05)"/>
+    <use xlink:href="#twinkle" transform="translate(116 113) scale(.7)"/>
+  </g>
+  <!-- 9 水蜜桃 -->
+  <g id="peach-fruit" transform="translate(200 400)">
+    <path d="M104 12C116 36 172 36 178 95C186 157 135 180 99 173C51 178 8 149 23 86C32 48 75 44 104 12Z" fill="url(#peach)" stroke="#a63443" stroke-width="6"/>
+    <path d="M107 24C102 57 47 101 88 157C63 100 120 59 107 24" fill="#c63d49"/>
+    <path d="M112 36Q108 65 88 96" stroke="#ffcebd" stroke-width="6" fill="none"/>
+    <use xlink:href="#shine" transform="translate(57 75) rotate(-10) scale(1.12)"/>
+    <use xlink:href="#leaf" transform="translate(103 179) rotate(-4) scale(1.1)"/>
+    <use xlink:href="#leaf" transform="translate(102 179) scale(-1.02 1) rotate(11)"/>
+    <use xlink:href="#twinkle" x="144" y="94"/>
+  </g>
+  <!-- 10 櫻桃 -->
+  <g id="cherries" transform="translate(403 402) scale(.96)">
+    <use xlink:href="#cherry" transform="translate(58 132) rotate(9)"/>
+    <use xlink:href="#cherry" transform="translate(139 143) rotate(-10) scale(1.02)"/>
+    <path d="M58 103Q94 70 101 28Q136 68 136 113" fill="none" stroke="#494514" stroke-width="12"/>
+    <path d="M57 102Q94 68 101 28Q136 68 135 111" fill="none" stroke="#a1c524" stroke-width="5"/>
+    <use xlink:href="#leaf" transform="translate(100 30) rotate(38) scale(1.08)"/>
+    <path d="M88 21L108 29" stroke="#8b4520" stroke-width="13"/>
+    <use xlink:href="#twinkle" transform="translate(164 143) scale(.75)"/>
+  </g>
+  <!-- 11 橘子 -->
+  <g id="tangerine" transform="translate(604 405) scale(.96)">
+    <path d="M100 44C203 35 215 186 100 186C-11 186-8 38 100 44Z" fill="url(#orange)" stroke="#ad420b" stroke-width="6"/>
+    <path d="M74 56L96 45L119 51L100 56L94 65L89 55Z" fill="#668825"/>
+    <path d="M95 53Q95 33 82 22" fill="none" stroke="#704116" stroke-width="11"/>
+    <use xlink:href="#leaf" transform="translate(96 37) rotate(18) scale(1.18)"/>
+    <use xlink:href="#shine" transform="translate(59 83) scale(1.12)"/>
+    <g fill="#dd4e0b" opacity=".57">
+      <circle cx="56" cy="136" r="5"/><circle cx="75" cy="149" r="5"/>
+      <circle cx="99" cy="154" r="4"/><circle cx="125" cy="147" r="5"/>
+      <circle cx="109" cy="132" r="4"/><circle cx="84" cy="126" r="4"/>
+      <circle cx="149" cy="130" r="4"/><circle cx="66" cy="112" r="3"/>
+    </g>
+    <use xlink:href="#twinkle" x="142" y="105"/>
+  </g>
+</svg>

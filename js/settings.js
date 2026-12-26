@@ -427,7 +427,7 @@ const settings = {
     // 所有場景共用，圖格編號由左至右、由上至下。
     pickups: {
         sheets:{
-            orchard:{image:'images/pickups.png', columns:4, rows:3},
+            orchard:{image:'images/pickups.svg', columns:4, rows:3},
             crown:{image:'images/crown-coin.png', columns:1, rows:1},
             gold:{image:'images/gold.svg', columns:2, rows:1}
         },
