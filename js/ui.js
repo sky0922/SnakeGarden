@@ -257,6 +257,7 @@ modal.onclose=()=>{
 
 // 失焦及切換分頁時取消所有動畫，回來後不補跑離開期間的時間。
 function suspendPage(){
+    resetPad()
     stopAnimation()
     pauseVictory()
     if(g.phase==='play'){
@@ -303,10 +304,26 @@ window.onkeydown=e=>{
     }else if(e.key==='Escape') toggle()
 }
 const pad=el('pad')
+let padPointer=null
+
+// 只攔截搖桿本身的長按選單與選取，不影響其他網頁操作。
+function preventPadDefault(event){
+    if(event.cancelable) event.preventDefault()
+}
+
+// 由第一根手指獨占搖桿，滑出圓盤仍可持續控制方向。
+function beginPad(event){
+    if(event.button!==0) return
+    preventPadDefault(event)
+    if(padPointer!==null) return
+    pad.setPointerCapture(event.pointerId)
+    padPointer=event.pointerId
+    drag(event)
+}
 
 // 依搖桿偏移量選擇最接近的方向。
 function drag(e){
-    if(!pad.hasPointerCapture(e.pointerId)) return
+    if(e.pointerId!==padPointer || !pad.hasPointerCapture(e.pointerId)) return
     const r=pad.getBoundingClientRect()
     const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2
     const distance=Math.hypot(x,y)
@@ -318,15 +335,26 @@ function drag(e){
         noteActivity()
     }
 }
-pad.onpointerdown=e=>{
-    pad.setPointerCapture(e.pointerId)
-    drag(e)
-}
-pad.onpointermove=drag
-pad.onlostpointercapture=()=>{
+
+// 放手、觸控中斷或視窗失焦時讓搖桿回中，小蛇仍沿原方向前進。
+function resetPad(){
+    padPointer=null
     held=0
     el('stick').style.transform=''
 }
+
+// 忽略其他手指的放開事件，避免正在拖曳的搖桿跳回中心。
+function endPad(event){
+    if(event.pointerId===padPointer) resetPad()
+}
+
+pad.onselectstart=preventPadDefault
+pad.oncontextmenu=preventPadDefault
+pad.onpointerdown=beginPad
+pad.onpointermove=drag
+pad.onpointerup=endPad
+pad.onpointercancel=endPad
+pad.onlostpointercapture=endPad
 atlas.onload=()=>{
     refresh()
     if(pageActive() && modal.open && modal.classList.contains('store')) drawShop()

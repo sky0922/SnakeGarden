@@ -20,6 +20,18 @@ progress{width:100%;height:15px;margin:8px 0;accent-color:#098c86}
 canvas{display:block;width:100%;border-radius:18px;background:#d7efb9}
 #status{text-align:center;margin-top:6px;font-size:15px}
 aside{flex:none;text-align:center;font-size:15px}
+/* 防止平板長按選取操作說明或箭頭，保留指南的垂直捲動。 */
+aside, aside * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+#pad {
+    -webkit-tap-highlight-color: transparent;
+}
+#pad > * {
+    pointer-events: none;
+}
 #guide{text-align:left;line-height:1.8}
 h3{margin:0}
 #pad{width:160px;height:160px;margin:16px auto;position:relative;border-radius:50%;background:#b6e6df;box-shadow:inset 0 5px #83c8bf;touch-action:none}
