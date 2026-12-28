@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1500" height="300" viewBox="0 0 1000 200" stroke-linejoin="round" stroke-linecap="round">
+  <title>獨角獸・薄荷・月光・極光・彩虹</title>
+  <defs>
+    <radialGradient id="pearl" cx=".38" cy=".26" r=".8">
+      <stop stop-color="white"/><stop offset=".6" stop-color="#fffafa"/>
+      <stop offset=".88" stop-color="#e4daff"/><stop offset="1" stop-color="#b4ade8"/>
+    </radialGradient>
+    <linearGradient id="horn" x2="1" y2=".2">
+      <stop stop-color="#ff9b30"/><stop offset=".38" stop-color="#fff9a5"/>
+      <stop offset=".68" stop-color="#ffd13b"/><stop offset="1" stop-color="#ff850e"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".25" y2="1">
+      <stop stop-color="white" stop-opacity=".48"/><stop offset=".48" stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="#8b1277" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="rainbow" x2=".85" y2=".4">
+      <stop stop-color="#ff6895"/><stop offset=".24" stop-color="#ffb84b"/>
+      <stop offset=".42" stop-color="#ffee74"/><stop offset=".62" stop-color="#66eaba"/>
+      <stop offset=".82" stop-color="#63cfff"/><stop offset="1" stop-color="#cc7aff"/>
+    </linearGradient>
+    <path id="spark" d="M0-14Q3-3 12 0Q3 2 0 14Q-3 2-12 0Q-3-3 0-14Z" fill="#fff791" stroke="#d47a20" stroke-width="2"/>
+    <g id="wing" stroke="#525087" stroke-width="4">
+      <path d="M51 144Q14 145 16 126L24 125Q4 114 10 98L19 102Q-1 78 10 65Q27 87 48 87Z" fill="url(#pearl)"/>
+      <path d="M19 102L38 111M24 125L39 126" fill="none" stroke="#b291e7"/>
+    </g>
+    <g id="wings">
+      <use xlink:href="#wing"/>
+      <use xlink:href="#wing" transform="translate(200) scale(-1 1)"/>
+    </g>
+    <g id="ear">
+      <path d="M42 96Q18 73 32 35Q37 24 47 32Q77 52 77 80Z" fill="url(#pearl)" stroke="#56336e" stroke-width="5"/>
+      <path d="M48 80Q34 64 41 44Q59 54 63 71Z" fill="#ff9cb9"/>
+    </g>
+    <g id="eye">
+      <ellipse rx="13" ry="18" fill="#382344"/>
+      <path d="M-10 4Q0 14 10 4Q8 16 0 15Q-9 15-10 4" fill="currentColor"/>
+      <circle cx="-4" cy="-7" r="5.2" fill="white"/>
+      <circle cx="5" cy="3" r="2.7" fill="white"/>
+    </g>
+    <g id="face">
+      <path d="M55 66C31 85 19 113 30 140L23 139Q25 166 54 166Q61 190 94 179Q142 193 151 165Q187 152 167 111Q161 51 111 46Z" fill="currentColor" stroke="#553573" stroke-width="5"/>
+      <use xlink:href="#ear"/>
+      <use xlink:href="#ear" transform="translate(200) scale(-1 1)"/>
+      <path d="M100 54C46 54 33 94 39 130Q40 166 100 171Q160 166 161 130C167 94 154 54 100 54Z" fill="url(#pearl)" stroke="#593773" stroke-width="5"/>
+      <use xlink:href="#eye" x="68" y="115"/>
+      <use xlink:href="#eye" x="132" y="115"/>
+      <g fill="#ff96ae">
+        <ellipse cx="56" cy="139" rx="11" ry="6"/>
+        <ellipse cx="144" cy="139" rx="11" ry="6"/>
+      </g>
+      <path d="M65 154C65 124 135 124 135 154C135 188 65 188 65 154Z" fill="#ffd6de" stroke="#77406d" stroke-width="4"/>
+      <path d="M81 148L83 145M119 148L117 145M91 158Q100 168 109 158" stroke="#763352" stroke-width="4" fill="none"/>
+      <path d="M81 56L97 11Q100 3 104 11L119 56Z" fill="url(#horn)" stroke="#975024" stroke-width="4"/>
+      <path d="M91 28L109 22M86 44L114 34" stroke="#b96917" stroke-width="3"/>
+    </g>
+    <path id="curl" d="M100 49Q140 39 158 78Q139 81 122 66Q117 95 78 100L90 78Q65 93 36 81Q56 48 78 47Z"/>
+    <g id="mane" stroke-width="5">
+      <use xlink:href="#curl" fill="currentColor" stroke="#57316f"/>
+      <use xlink:href="#curl" fill="url(#silk)"/>
+      <path d="M57 72Q69 60 83 60M99 80L107 69" stroke="#ffffff" stroke-opacity=".77" fill="none" stroke-width="6"/>
+    </g>
+    <g id="flower">
+      <path d="M-7-8C-11-24 11-24 7-8C23-18 25 4 10 3C25 15 5 24 0 10C-6 24-24 14-11 3C-27 2-19-17-7-8Z" fill="#fffcea" stroke="#7b4490" stroke-width="3"/>
+      <circle r="6" fill="url(#horn)"/>
+    </g>
+    <g id="tiara">
+      <path d="M52 65L66 45L81 60L100 42L119 60L134 45L148 65Q100 83 52 65Z" fill="url(#horn)" stroke="#965125" stroke-width="3"/>
+      <path d="M100 50L110 64L100 77L90 64Z" fill="#18d6fc" stroke="#fffde3" stroke-width="3"/>
+    </g>
+  </defs>
+  <!-- 一星，粉櫻鬃毛 -->
+  <g color="#ff88ac">
+    <use xlink:href="#face"/><use xlink:href="#mane"/>
+  </g>
+  <!-- 二星，薄荷花飾 -->
+  <g transform="translate(200)" color="#44dabc">
+    <use xlink:href="#face"/><use xlink:href="#mane"/>
+    <use xlink:href="#flower" x="142" y="76"/>
+  </g>
+  <!-- 三星，月牙與星光 -->
+  <g transform="translate(400)" color="#ac83ff">
+    <use xlink:href="#face"/><use xlink:href="#mane"/>
+    <path d="M140 53C106 54 118 105 151 84Q126 84 140 53Z" fill="url(#horn)" stroke="#9a4c55" stroke-width="3"/>
+    <use xlink:href="#spark" transform="translate(151 65) scale(.6)"/>
+    <use xlink:href="#spark" x="26" y="116"/>
+  </g>
+  <!-- 四星，極光雙翼 -->
+  <g transform="translate(600)" color="#54adff">
+    <use xlink:href="#wings"/><use xlink:href="#face"/><use xlink:href="#mane"/>
+    <use xlink:href="#spark" x="139" y="77"/>
+    <use xlink:href="#spark" transform="translate(121 60) scale(.55)"/>
+  </g>
+  <!-- 五星，彩虹金冠 -->
+  <g transform="translate(800)" color="#f06ed1">
+    <use xlink:href="#wings"/><use xlink:href="#face"/>
+    <use xlink:href="#curl" fill="url(#rainbow)" stroke="#5c327c" stroke-width="5"/>
+    <use xlink:href="#tiara"/>
+    <use xlink:href="#spark" x="24" y="145"/>
+    <use xlink:href="#spark" x="174" y="145"/>
+    <use xlink:href="#spark" transform="translate(127 21) scale(.68)"/>
+  </g>
+</svg>

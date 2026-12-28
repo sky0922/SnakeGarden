@@ -59,7 +59,7 @@ function refresh(){
     const hint=g.phase==='play' && !effects.length && !warning
         ? (neighbors(g.head).includes(g.head+g.dir)?'hint':'blocked') : ''
     const version=JSON.stringify([locale,warning,g.phase,hint,doubled,g.collectedCoins,save.skin,g.rebirthUsed,
-        Math.ceil((g.effects.rebirth || 0)/100),
+        Math.ceil((g.effects.opening || g.effects.rebirth || 0)/100),
         effects.map(item=>[item.id,Math.ceil(g.effects[item.id]/1000)])])
     // 倒數顯示或狀態真的改變時才重建含 Canvas 的圖示。
     if(statusVersion!==version){
@@ -69,8 +69,8 @@ function refresh(){
         }else if(effects.length || g.collectedCoins){
             status.replaceChildren()
             for(const item of effects){
-                // 復活保護不足一秒，顯示到小數第一位。
-                const seconds=item.id==='star' && g.effects.rebirth && g.effects.star===g.effects.rebirth
+                // 開場與復活保護可能不足一秒，顯示到小數第一位。
+                const seconds=item.id==='star' && g.effects.star===(g.effects.opening || g.effects.rebirth)
                     ? Math.ceil(g.effects.star/100)/10
                     : Math.ceil(g.effects[item.id]/1000)
                 const text=item.id==='goldRush'
@@ -177,10 +177,7 @@ function animate(now){
         if(g.elapsed>=g.ms){
             g.elapsed-=g.ms
             update()
-        }else if(g.effects.rebirth && g.elapsed>=g.effects.rebirth){
-            // 在兩格之間準時收回保護，保留破殼後另外吃到的無敵星星。
-            if(g.effects.star===g.effects.rebirth) g.effects.star=0
-            g.effects.rebirth=0
+        }else if(expireProtection()){
             refresh()
         }else if(g.effects.goldRush && g.elapsed>=g.effects.goldRush){
             // 最後不足一格的時間也準時結束，暫停時不推進。

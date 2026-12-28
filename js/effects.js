@@ -1,4 +1,4 @@
-// 專屬能力取自當前角色最高已解鎖星級，數值單位為百分比。
+// 專屬能力取自當前角色最高已解鎖星級，單位依 settings.js 的欄位定義。
 function ability(key){
     return g.outfit[5]?.[key] ?? 0
 }
@@ -20,6 +20,16 @@ function tryRebirth(){
 function advanceHatch(delta){
     if(g.phase!=='play' || !g.hatchRemaining) return
     g.hatchRemaining=Math.max(0,g.hatchRemaining-delta)
+}
+
+// 在兩格之間準時結束角色保護，保留另行吃到的無敵星星。
+function expireProtection(){
+    const fx=g.effects
+    const key=fx.opening ? 'opening' : 'rebirth'
+    if(!fx[key] || g.elapsed<fx[key]) return false
+    if(fx.star===fx[key]) fx.star=0
+    fx[key]=0
+    return true
 }
 
 // 頭頂標記與實際碰撞共用相同的吞噬門檻。

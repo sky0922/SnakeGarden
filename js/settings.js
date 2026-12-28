@@ -394,7 +394,7 @@ const settings = {
             {walls:[0,2,2,2,3,4,5], ground:[6,7,8,8]}
         ]
     },
-    // 每星依序為名稱、圖格、身體顏色、起始分數、效果延長秒數、專屬能力百分比。
+    // 每星依序為名稱、圖格、身體顏色、起始分數、效果延長秒數、專屬能力設定。
     skins: [
         {name:'apple', price:0, stars:[
             ['apple',0,'#73cd63',10,0],
@@ -424,6 +424,14 @@ const settings = {
             ['rosefire',19,'#ec4768',24,2,{guard:3,bonus:3}],
             ['dawnfire',20,'#ba4bd8',28,2,{guard:4,bonus:4}],
             ['sunPhoenix',21,'#ffb317',30,2,{guard:5,bonus:5}]
+        ]},
+        // luck 為寶物機率增加的百分點，startShield 為出發無敵秒數。
+        {name:'unicorn', price:150, stars:[
+            ['unicorn',22,'#fa91ba',20,2,{luck:2,startShield:0.5}],
+            ['mistHorn',23,'#46cabc',22,2,{luck:4,startShield:1}],
+            ['lunarHorn',24,'#a28bfa',24,2,{luck:6,startShield:1.5}],
+            ['auroraHorn',25,'#498ee5',28,2,{luck:8,startShield:2}],
+            ['rainbowHorn',26,'#e66fd1',30,2,{luck:10,startShield:2.5}]
         ]}
     ],
     // 所有場景共用，圖格編號由左至右、由上至下。
@@ -440,10 +448,10 @@ const settings = {
         fruits:[5,6,7,8,9,10,11]
     },
     items: [
-        {id:'crownCoin', sheet:'crown', icon:0, level:1, action:'doubleCoins',
+        {id:'crownCoin', sheet:'crown', icon:0, level:1, action:'doubleCoins', lucky:true,
             chance:0.5, once:true, glow:'#ffae00', size:67, periodMs:1650},
         {
-            id:'goldRush', sheet:'gold', icon:0, level:1, action:'startGoldRush',
+            id:'goldRush', sheet:'gold', icon:0, level:1, action:'startGoldRush', lucky:true,
             once:true, glow:'#ffcf19',
             chance:0.2,       // 每局出現機率，0 為不出現，1 為必出
             durationMs:15000, // 持續時間（毫秒），1000 毫秒等於 1 秒

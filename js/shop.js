@@ -138,7 +138,10 @@ function equipSelected(tier){
     save.looks[selectedSkin]=tier
     save.skin=selectedSkin
     g.outfit=styleNow()
-    if(g.phase==='ready') g.score=g.outfit[3]*g.unit
+    if(g.phase==='ready'){
+        g.score=g.outfit[3]*g.unit
+        syncTreasures()
+    }
     persist()
     refresh()
     previewTier(tier)

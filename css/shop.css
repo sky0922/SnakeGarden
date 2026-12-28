@@ -36,7 +36,7 @@ dialog.store {
 .catalog p { font-size: 15px; margin: 18px 0 0 }
 #characters,#evolution {
     display: grid;
-    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-template-columns: repeat(5,minmax(0,1fr));
     gap: 10px;
 }
 #characters { margin-bottom: 22px }
@@ -116,7 +116,11 @@ dialog.store {
 /* 鳳凰多一行復活說明，預留五行避免切換時位移。 */
 #abilities { min-height: 5lh; font-size: 15px }
 #characters button { overflow-wrap: anywhere }
-#characters span { font-size: clamp(10px, 2.7vw, 14px) }
+#characters span { font-size: clamp(9px, 2.5vw, 14px) }
+@media(max-width:600px) {
+    #characters { gap:4px }
+    #characters canvas { max-width:100% }
+}
 #notice { min-height: 1lh }
 #evolution button { overflow-wrap: anywhere }
 .shopActions {

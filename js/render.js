@@ -8,6 +8,7 @@ canvas.height=H*size
 
 const evolutions=new Image()
 const phoenix=new Image()
+const unicorn=new Image()
 // 圖集載入完畢時補畫已開啟的工坊及當局角色。
 function refreshOutfits(){
     if(!g) return
@@ -16,15 +17,19 @@ function refreshOutfits(){
 }
 evolutions.onload=refreshOutfits
 phoenix.onload=refreshOutfits
+unicorn.onload=refreshOutfits
 evolutions.src='images/evolutions.png'
 phoenix.src='images/phoenix.svg'
+unicorn.src='images/unicorn.svg'
 
-// 原圖集編號保持不變，進化圖集使用 9～16，鳳凰橫排圖集使用 17～21。
+// 原圖集編號保持不變，鳳凰與獨角獸各使用五格橫排圖集。
 function sprite(c,index,x,y,width){
-    if(index>=17 && index<=21){
-        if(!phoenix.naturalWidth) return
-        const side=phoenix.naturalHeight
-        c.drawImage(phoenix,(index-17)*side,0,side,side,x-width/2,y-width/2,width,width)
+    if(index>=17 && index<=26){
+        const sheet=index<22 ? phoenix : unicorn
+        if(!sheet.naturalWidth) return
+        const side=sheet.naturalHeight
+        const col=(index-17)%5
+        c.drawImage(sheet,col*side,0,side,side,x-width/2,y-width/2,width,width)
         return
     }
     if(index>=9){

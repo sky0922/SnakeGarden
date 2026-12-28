@@ -117,6 +117,25 @@ function spawn(kind,avoid=null){
         sheet:S.items.find(item=>item.id===kind)?.sheet})
 }
 
+// 以百分點提高指定寶物的出現機率，最高為 100%。
+function treasureChance(item){
+    const extra=item.lucky ? ability('luck') : 0
+    return Math.min(1,((item.chance ?? 1)*100+extra)/100)
+}
+
+// 每局只抽一次，出發前換裝或升星沿用原抽籤值。
+function syncTreasures(){
+    if(g.phase!=='ready') return
+    for(const [item,roll] of g.treasureRolls){
+        const existing=g.objects.findIndex(o=>o.kind===item.id)
+        if(roll<treasureChance(item)){
+            if(existing<0) spawn(item.id)
+        }else if(existing>=0){
+            g.objects.splice(existing,1)
+        }
+    }
+}
+
 // 建立新局，等待第一次操作才開始。
 function start(level){
     const head = Math.floor(W*H/2)
@@ -128,7 +147,8 @@ function start(level){
     const outfit=styleNow()
     g = {coinMultiplier:1,earned:0,level,head,unit,world,local,wallCount,chase,outfit,goal:S.initialGoal*unit,score:outfit[3]*unit,
         trail:[head,head-1,head-2,head-3,head-4],walls:new Set(),objects:[],
-        collectedCoins:0, goldValue:0, pendingDrops:[], rebirthUsed:false, hatchRemaining:0,
+        collectedCoins:0, goldValue:0, pendingDrops:[], treasureRolls:new Map(),
+        rebirthUsed:false, hatchRemaining:0,
         phase:'ready',dir:0,next:0,turns:[],travel:0,glowTime:0,elapsed:0,tick:0,effects:{},ms:Math.max(S.minMs,speed)}
     maze()
     for(let i=0;i<S.foodCount;i++) spawn('food')
@@ -136,9 +156,10 @@ function start(level){
     // 每局僅在建立地圖時抽一次，未指定機率的道具必定出現。
     for(const item of S.items){
         if(level<item.level) continue
-        if(item.chance!==undefined && Math.random()>=item.chance) continue
-        spawn(item.id)
+        if(item.chance===undefined) spawn(item.id)
+        else g.treasureRolls.set(item,Math.random())
     }
+    syncTreasures()
 }
 
 // 依分數換算身長，保留小數讓尾巴逐步伸長。
@@ -190,7 +211,14 @@ function eat(o){
 
 // 接受四向指令，允許在死巷回頭。
 function steer(d){
-    if(g.phase==='ready') g.phase='play'
+    if(g.phase==='ready'){
+        g.phase='play'
+        const protection=ability('startShield')*1000
+        if(protection){
+            g.effects.star=protection
+            g.effects.opening=protection
+        }
+    }
     if(g.phase!=='play') return
     if(!g.travel){
         g.elapsed=0
