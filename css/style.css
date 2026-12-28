@@ -2,7 +2,8 @@
 body{margin:auto;max-width:1150px;padding:1.6vw;color:#234957;font:bold 17px system-ui;background:radial-gradient(ellipse at top,#fffad3,transparent 63%),#bbebe2;min-height:100dvh;user-select:none}
 header,main,.hud{display:flex;align-items:center;gap:14px}
 header{margin-bottom:14px;flex-wrap:wrap}
-#soundToggle { padding:0; width:40px; height:40px; font-size:21px; flex:none }
+#soundToggle,#pageLock { padding:0; width:40px; height:40px; font-size:21px; flex:none }
+#pageLock[aria-pressed="true"] { background:#87edcc; box-shadow:0 4px #36a890 }
 #soundToggle[aria-pressed="false"] { background:#e1ebec; box-shadow:0 4px #94acb3 }
 header strong{font-size:clamp(21px,3vw,36px);letter-spacing:2px;text-shadow:0 3px white;margin-right:auto}
 #content{font-weight:400}
@@ -57,7 +58,7 @@ body{padding:3px}section{width:calc((100dvh - 150px)*1.3077)}#guide{line-height:
 }
 :lang(en) #guide { max-width: 225px; line-height: 1.45 }
 @media(max-width:600px) {
-    #soundToggle { width:35px; height:35px; font-size:18px }
+    #soundToggle,#pageLock { width:35px; height:35px; font-size:18px }
     header strong { font-size: 19px; letter-spacing: 0 }
     #language { padding: 5px; font-size: 14px }
     html:lang(en) header strong { width: 100% }
@@ -82,6 +83,40 @@ body{padding:3px}section{width:calc((100dvh - 150px)*1.3077)}#guide{line-height:
     background:#ffecac;
 }
 #items { max-height: 30dvh; overflow-y: auto }
+
+/* 以可見高度保留操作區，鎖定時避免滑動把整頁帶走。 */
+html.pageLocked, .pageLocked body { overflow:hidden; overscroll-behavior:none }
+.pageLocked body { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column }
+.pageLocked header { flex:none }
+.pageLocked main { flex:1; min-height:0 }
+.pageLocked aside { max-height:100%; display:flex; flex-direction:column; align-items:center }
+.pageLocked #guide { min-height:0; overflow-y:auto; overscroll-behavior:contain; flex:0 1 auto }
+.pageLocked #items { max-height:none; overflow:visible }
+.pageLocked section { max-height:100%; display:flex; flex-direction:column }
+.pageLocked section > canvas { min-height:0; object-fit:contain; background:transparent }
+.pageLocked .hud,.pageLocked progress,.pageLocked #status,#pad { flex:none }
+.pageLocked #status { min-height:30px }
+aside > small { display:block; margin-bottom:10px }
+#pad { margin:0 auto 10px }
+
+/* 直向依序排列地圖、搖桿、指南。鎖定時只讓指南使用剩餘高度。 */
+@media(max-aspect-ratio:11/10) {
+    main,.pageLocked main { display:flex; flex-direction:column; gap:12px; justify-content:start }
+    aside { width:100%; margin:0; flex-direction:column; gap:10px; justify-content:start }
+    aside > small { display:none }
+    #pad { margin:0; width:clamp(114px,16dvh,160px); height:clamp(114px,16dvh,160px) }
+    #guide,html:lang(en) #guide { width:100%; max-width:560px; flex:none }
+    section > canvas { max-height:calc(100dvh - 256px - clamp(114px,16dvh,160px)); object-fit:contain; background:transparent }
+    .pageLocked section { min-height:0; flex:0 1 auto }
+    .pageLocked section > canvas { max-height:none }
+    .pageLocked aside { flex:1 0 auto; min-height:0 }
+    html.pageLocked #guide { flex:1 0 48px; height:48px }
+    .pageLocked #status { height:52px; overflow-y:auto; overscroll-behavior:contain }
+}
+@media(max-height:620px) {
+    aside > small { display:none }
+    .pageLocked #status { min-height:22px }
+}
 @media(max-width:600px),(max-height:620px){
     .pickupLabel canvas { width: 18px; height: 18px }
 }

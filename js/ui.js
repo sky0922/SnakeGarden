@@ -355,6 +355,24 @@ pad.onpointermove=drag
 pad.onpointerup=endPad
 pad.onpointercancel=endPad
 pad.onlostpointercapture=endPad
+
+// 鎖定狀態只套用於目前頁面，切換語言或換關時保留。
+function updatePageLock(){
+    const locked=document.documentElement.classList?.contains('pageLocked') ?? false
+    const button=el('pageLock')
+    button.textContent=locked?'🔒':'🔓'
+    button.setAttribute('aria-pressed',String(locked))
+    button.setAttribute('aria-label',t('pageLock'))
+    button.title=t(locked?'pageUnlock':'pageLock')
+}
+
+// 僅鎖定外層頁面，選關、工坊和道具指南仍可捲動。
+el('pageLock').onclick=function togglePageLock(){
+    const locked=document.documentElement.classList.toggle('pageLocked')
+    if(locked) window.scrollTo(0,0)
+    updatePageLock()
+}
+
 atlas.onload=()=>{
     refresh()
     if(pageActive() && modal.open && modal.classList.contains('store')) drawShop()
