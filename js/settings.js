@@ -155,6 +155,8 @@ function createIslandWorld(theme,tier){
 }
 
 const settings = {
+    // 地圖滑動門檻以 CSS 像素計算，斜向時等主要方向明確再轉彎。
+    swipe:{distance:12, axisRatio:1.18},
     width: 17, height: 13, reward: 10, lossReward: 2, cost: 30, growth: 7,
     // 蛇頭圖框及蛇身直徑以畫布像素為單位，每格 68 像素。
     player: {

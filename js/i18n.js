@@ -24,6 +24,7 @@ function applyLanguage(){
     el('soundToggle').title=t('sound')
     updatePageLock()
     el('pad').setAttribute('aria-label',t('controls'))
+    canvas.setAttribute('aria-label',t('swipe'))
     if(g) refresh()
 }
 

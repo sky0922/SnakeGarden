@@ -105,6 +105,7 @@ function refresh(){
 
 // 設定對話框並暫停遊戲。
 function panel(title,back=true){
+    resetPad()
     if(g.phase==='play') g.phase='paused'
     stopAnimation()
     stopVictory()
@@ -134,6 +135,7 @@ function button(parent,text,action,disabled=false){
 
 // 切換關卡與遊戲更新週期。
 function launch(level){
+    resetPad()
     stopAnimation()
     stopVictory()
     modal.close()
@@ -229,6 +231,7 @@ function update(){
 
 // 暫停或繼續。
 function toggle(){
+    resetPad()
     if(g.phase==='play') g.phase='paused'
     else if(g.phase==='paused'){
         g.phase='play'
@@ -304,26 +307,44 @@ window.onkeydown=e=>{
     }else if(e.key==='Escape') toggle()
 }
 const pad=el('pad')
-let padPointer=null
+let controlPointer=null
 
-// 只攔截搖桿本身的長按選單與選取，不影響其他網頁操作。
+// 只攔截地圖與搖桿的長按選單與選取，不影響說明區捲動。
 function preventPadDefault(event){
     if(event.cancelable) event.preventDefault()
 }
 
-// 由第一根手指獨占搖桿，滑出圓盤仍可持續控制方向。
+// 以第一指的起點決定操作方式，跨出原本的區域也不切換。
 function beginPad(event){
     if(event.button!==0) return
     preventPadDefault(event)
-    if(padPointer!==null) return
-    pad.setPointerCapture(event.pointerId)
-    padPointer=event.pointerId
-    drag(event)
+    if(controlPointer || modal.open || !['ready','play'].includes(g.phase)) return
+    const surface=event.currentTarget
+    surface.setPointerCapture(event.pointerId)
+    controlPointer={id:event.pointerId,surface,x:event.clientX,y:event.clientY}
+    if(surface===pad) drag(event)
 }
 
-// 依搖桿偏移量選擇最接近的方向。
+// 每次辨識方向後重設起點，長滑後只需短滑就能再次轉彎。
+function swipeMap(event){
+    const dx=event.clientX-controlPointer.x
+    const dy=event.clientY-controlPointer.y
+    const x=Math.abs(dx), y=Math.abs(dy)
+    if(Math.max(x,y)<S.swipe.distance) return
+    if(Math.max(x,y)<Math.min(x,y)*S.swipe.axisRatio) return
+    const direction=x>y ? Math.sign(dx) : Math.sign(dy)*W
+    controlPointer.x=event.clientX
+    controlPointer.y=event.clientY
+    if(held===direction) return
+    held=direction
+    steer(direction)
+    noteActivity()
+}
+
+// 依起手區域分流，搖桿以圓心為原點，地圖以最近一次滑動位置為原點。
 function drag(e){
-    if(e.pointerId!==padPointer || !pad.hasPointerCapture(e.pointerId)) return
+    if(e.pointerId!==controlPointer?.id || !controlPointer.surface.hasPointerCapture(e.pointerId)) return
+    if(controlPointer.surface===canvas) return swipeMap(e)
     const r=pad.getBoundingClientRect()
     const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2
     const distance=Math.hypot(x,y)
@@ -338,23 +359,29 @@ function drag(e){
 
 // 放手、觸控中斷或視窗失焦時讓搖桿回中，小蛇仍沿原方向前進。
 function resetPad(){
-    padPointer=null
+    controlPointer=null
     held=0
     el('stick').style.transform=''
 }
 
 // 忽略其他手指的放開事件，避免正在拖曳的搖桿跳回中心。
 function endPad(event){
-    if(event.pointerId===padPointer) resetPad()
+    if(event.pointerId!==controlPointer?.id) return
+    // 快速短滑可能只收到起點與終點，取消事件則不採用終點。
+    if(event.type==='pointerup' && controlPointer.surface===canvas) swipeMap(event)
+    resetPad()
 }
 
-pad.onselectstart=preventPadDefault
-pad.oncontextmenu=preventPadDefault
-pad.onpointerdown=beginPad
-pad.onpointermove=drag
-pad.onpointerup=endPad
-pad.onpointercancel=endPad
-pad.onlostpointercapture=endPad
+for(const surface of [pad,canvas]){
+    surface.onselectstart=preventPadDefault
+    surface.oncontextmenu=preventPadDefault
+    surface.onpointerdown=beginPad
+    surface.onpointermove=drag
+    surface.onpointerup=endPad
+    surface.onpointercancel=endPad
+    surface.onlostpointercapture=endPad
+}
+
 
 // 鎖定狀態只套用於目前頁面，切換語言或換關時保留。
 function updatePageLock(){
